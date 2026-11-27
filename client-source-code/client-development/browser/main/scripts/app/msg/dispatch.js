@@ -1370,7 +1370,7 @@ function dispatch__mainthread_onmessage_impl(e)
     }
     else if (e.data.type == "data_processing_worker__direct_chat_picture_to_be_uploaded_by_parts")
     {
-        if (!chat__picture_preparation_succeeded(e.data))
+        if (!chat__picture_preparation_succeeded(e.data.extra_data))
         {
             return;
         }
@@ -1385,7 +1385,7 @@ function dispatch__mainthread_onmessage_impl(e)
     }
     else if (e.data.type == "data_processing_worker__channel_chat_picture_to_be_uploaded_by_parts")
     {
-        if (!chat__picture_preparation_succeeded(e.data))
+        if (!chat__picture_preparation_succeeded(e.data.extra_data))
         {
             return;
         }

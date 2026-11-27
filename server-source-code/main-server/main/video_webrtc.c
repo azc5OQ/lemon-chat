@@ -1,10 +1,6 @@
 // this file lets Lemon Chat clients send and receive video through WebRTC
 // it creates the video data channel, handles arriving packets and connection changes,
 // and sends packets to viewers whose connection can accept more data
-//
-// audio_webrtc.c creates and closes the WebRTC connection shared by audio and video
-// this file handles only its video data channel. video_channel.c decides who may stream
-// or watch and forwards the packets through each viewer's chosen connection
 #include "definitions.h"
 #include "../third-party/dave-g-json/cJSON.h"
 #include "base.h"

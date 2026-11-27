@@ -76,3 +76,39 @@ context.picture_preparation = operation(4);
 assert.equal(context.chat__picture_preparation_succeeded({operation_id: 4}), true);
 assert.equal(context.picture_preparation, null);
 console.log("PASS: picture failures settle once, preserve retry data and cannot overwrite a newer operation or conversation.");
+
+const dispatchSource = fs.readFileSync(path.resolve(__dirname, "../../../browser/main/scripts/app/msg/dispatch.js"), "utf8");
+const uploads = [];
+context.DBG_WORKER_BOOT_LOG = false;
+context.chat__split_upload_into_chunks = function(data)
+{
+    return [data];
+};
+context.chat__send_file_by_parts = function(parts, length)
+{
+    uploads.push({parts, length, intent: context.g_file_send_intent});
+};
+vm.runInContext(dispatchSource, context);
+for (const kind of ["channel", "direct"])
+{
+    const result =
+    {
+        type: "data_processing_worker__" + kind + "_chat_picture_to_be_uploaded_by_parts",
+        data_for_upload_process: "encrypted picture",
+        extra_data: {operation_id: 7, local_message_id: 7, receiver_id: 0}
+    };
+    context.picture_preparation = operation(8);
+    const before = uploads.length;
+    context.dispatch__mainthread_onmessage({data: result});
+    assert.equal(uploads.length, before, "stale worker results cannot start an upload");
+    assert.equal(context.picture_preparation.operation_id, 8);
+    context.picture_preparation = operation(7);
+    context.dispatch__mainthread_onmessage({data: result});
+    assert.equal(uploads.length, before + 1, "matching worker results must start an upload");
+    assert.equal(uploads.at(-1).intent, kind + "_chat_picture_file");
+    assert.equal(uploads.at(-1).length, result.data_for_upload_process.length);
+    assert.equal(context.picture_preparation, null);
+    context.dispatch__mainthread_onmessage({data: result});
+    assert.equal(uploads.length, before + 1, "duplicate results cannot upload twice");
+}
+console.log("PASS: channel and direct picture worker replies reach the upload dispatcher once.");
