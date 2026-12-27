@@ -3,40 +3,13 @@
 {
     --chat-shown-after-login: 1;
     --panel-layout: channels-chat;
-    --mobile2-top: 56px;
+    --mobile2-top: 36px;
     --tree-icon-size: 20px;
 }
 
-/* Keep toolbar buttons on one row without clipping their menus. */
-#communication-system-head-menu
+#communication-system-container
 {
-    flex-wrap: nowrap;
-    gap: 2px;
-    height: var(--mobile2-top);
-    min-height: var(--mobile2-top);
-    padding: 0 6px;
-}
-
-#communication-system-head-menu > :is(input[type="button"], button, label)
-{
-    flex: 0 1 34px;
-    width: 34px;
-    min-width: 24px;
-    height: 40px;
-    background-size: 22px 22px;
-}
-
-/* Remove Termix text spacing when Connections and Bookmarks use icons on narrow screens. */
-@media (max-width: 620px)
-{
-    #communication-system-head-menu #head-menu-left-group :is(#connections-menu-button, #bookmarks-menu-button)
-    {
-        width: 34px;
-        height: 40px;
-        padding: 0;
-        background-size: 22px 22px;
-        font-size: 0;
-    }
+    min-width: 0;
 }
 
 /* The button for the admin password is not shown: this theme is for phones. */
@@ -112,21 +85,6 @@
     display: none !important;
 }
 
-:root:has(#layout-edit-button[style*="display: none"]) #space-devider4
-{
-    box-sizing: border-box;
-    width: auto !important;
-    padding: 8px 10px 10px;
-}
-
-/* Keep the log button clear of Send. */
-:root:has(#communication-system-head-menu[data-layout-toolbar]) #show-hide-log-button
-{
-    left: 0;
-    right: auto;
-    border-radius: 0 4px 0 0;
-}
-
 /* A wide touch screen: two columns. With the chat switched off the tree takes the whole width. */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 933px)
 {
@@ -135,7 +93,7 @@
         display: grid !important;
         grid-template-columns: minmax(220px, 26%) minmax(0, 1fr);
         grid-template-rows: minmax(0, 1fr) auto;
-        grid-template-areas: "tree chat" "tree box";
+        grid-template-areas: "tree chat" "box box";
     }
 
     :root:has(#layout-edit-button[style*="display: none"]):has(#hide-chat-button.chat-hidden) #communication-system-container[style*="display: block"]
@@ -205,126 +163,126 @@
         flex: 0 0 auto;
     }
 
-    /* Keep the microphone inside the composer. */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #microphone-push-to-talk-button-touch-device
-    {
-        right: auto;
-        bottom: 16px;
-        left: 18px;
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        background-size: 23px;
-        box-shadow: inset 0 1px #ffffff18;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]) #space-devider4 #chat-input-file-input-container
-    {
-        height: 100px;
-        padding-bottom: 50px;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]) #space-devider4 .chat-controls-container
-    {
-        bottom: 23px;
-        right: 22px;
-    }
-
     :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #show-hide-log-button
     {
         display: none;
     }
 }
 
-/* Leave room for the microphone. */
-@media (max-width: 767px), (max-width: 932px) and (max-height: 500px)
+/* Use the entire row below the channels and chat. */
+#space-devider4
 {
-    #space-devider4 #color-picker-selector-div
-    {
-        left: 9px;
-        bottom: 14px;
-        width: 26px;
-        height: 26px;
-    }
-
-    #space-devider4 #chat-input-font-size-range
-    {
-        left: 44px;
-        bottom: 17px;
-        width: clamp(42px, 100% - 255px, 100px);
-    }
-
-    @container (max-width: 286px)
-    {
-        #space-devider4 #chat-input-font-size-range
-        {
-            left: auto;
-            right: 12px;
-            width: 68px;
-        }
-    }
-
-    :root:has(#microphone-push-to-talk-button-touch-device[style*="display: block"]) #space-devider4
-    {
-        & #color-picker-selector-div
-        {
-            left: 58px;
-        }
-
-        & #chat-input-font-size-range
-        {
-            left: 92px;
-            width: clamp(48px, 100% - 302px, 100px);
-        }
-
-        @container (max-width: 350px)
-        {
-            & #chat-input-font-size-range
-            {
-                left: auto;
-                right: 12px;
-                top: 10px;
-                width: 68px;
-            }
-
-            & #chat-input-container-text-input
-            {
-                padding-right: 82px;
-            }
-        }
-    }
+    --mic-space: 0px;
+    position: relative;
+    box-sizing: border-box;
+    width: auto !important;
+    min-width: 0;
+    padding: 6px 8px 8px;
 }
 
-/* The message box: a little lower than on a computer, larger buttons. */
+:root:has(:is(#toggle-microphone-label, #microphone-push-to-talk-button-touch-device)[style*="display: block"]) body:not(.server-voice-disabled):not(.hide-mobile-microphone-button) #space-devider4
+{
+    --mic-space: 41px;
+}
+
+:root:not(:has(#hide-chat-button.chat-hidden)) :is(#toggle-microphone-label, #microphone-push-to-talk-button-touch-device)
+{
+    box-sizing: border-box;
+    bottom: 13px;
+    left: 14px;
+    right: auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    box-shadow: none;
+}
+
+#toggle-microphone:not(:checked) ~ #toggle-microphone-label::after
+{
+    top: 16px;
+    left: 7px;
+    width: 20px;
+}
+
 #space-devider4 #chat-input-file-input-container
 {
     height: 96px;
+    padding: 0 10px 42px;
 }
 
-/* 16px: a phone browser enlarges the page when a field with smaller text gets the cursor */
 #space-devider4 #chat-input-container-text-input
 {
     font-size: 16px;
+    line-height: 21px;
+    padding-block: 5px;
+    resize: none;
+}
+
+#space-devider4 #color-picker-selector-div
+{
+    left: calc(10px + var(--mic-space));
+    bottom: 12px;
+    width: 20px;
+    height: 20px;
+}
+
+#space-devider4 #chat-input-font-size-range
+{
+    left: calc(44px + var(--mic-space));
+    bottom: 12px;
+    width: clamp(60px, 100% - 308px - var(--mic-space), 104px);
+}
+
+/* Move the size slider above the buttons while the toolbar is crowded. */
+@container (max-width: 414px)
+{
+    #space-devider4 #chat-input-font-size-range
+    {
+        left: auto;
+        right: 10px;
+        top: 8px;
+        width: 68px;
+    }
+
+    #space-devider4 #chat-input-container-text-input
+    {
+        padding-right: 78px;
+    }
 }
 
 #space-devider4 .chat-controls-container
 {
-    right: 18px;
-    bottom: 18px;
+    bottom: 12px;
+    right: 12px;
+    height: 38px;
+    gap: 2px;
+}
+
+#space-devider4 .chat-controls-container > div,
+#space-devider4 .chat-controls-container > div > div
+{
+    height: 38px;
+    align-items: center;
+}
+
+#space-devider4 #play-pause-song-container:not([style*="visibility: visible"])
+{
+    display: none;
 }
 
 #space-devider4 :is(.custom-file-upload-button, #stop-song)
 {
-    width: 36px;
-    height: 34px;
-    background-size: 22px 22px;
+    width: 38px;
+    height: 38px;
+    background-size: 16px 16px;
 }
 
-#space-devider4 #chat-input-container-send-chat-input
+@container (max-width: 340px)
 {
-    width: 72px;
-    height: 34px;
-    font-size: 15px;
+    #space-devider4 :is(.custom-file-upload-button, #stop-song)
+    {
+        width: 34px;
+    }
 }
 
 /* Rows of the tree and of the list of people: high enough for a finger, with larger text. A channel row is
@@ -384,8 +342,8 @@
 #chat-window-container > #chat-context-select-container
 {
     display: flex;
-    height: 59px;
-    padding: 9px 16px;
+    height: 40px;
+    padding: 5px 8px;
     border-bottom: 1px solid var(--tmx-line);
     background: var(--tmx-sidebar);
 }
@@ -394,8 +352,9 @@
    light to dark and an arrow of its own in light violet */
 #chat-context-select-container > #chat-context-select
 {
-    height: 34px;
-    padding: 0 34px 0 12px;
+    height: 28px;
+    padding: 0 28px 0 9px;
+    font-size: 14px;
     border: 1px solid #8475ff66;
     border-radius: 10px;
     background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2014%2014%27%3E%3Cpath%20d%3D%27M3%205.2l4%204%204-4%27%20fill%3D%27none%27%20stroke%3D%27%23c3bcff%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E") right 11px center / 13px 13px no-repeat, linear-gradient(180deg, #3d4c80, #2b3862);
@@ -422,14 +381,14 @@
 /* the button that closes the shown conversation: a small field in the colours of Termix's fields */
 #chat-context-select-container > #chat-context-select-close
 {
-    width: 34px;
-    height: 34px;
+    width: 28px;
+    height: 28px;
     border: 1px solid var(--tmx-line);
     border-radius: 10px;
     background: var(--tmx-input);
     color: var(--tmx-muted);
-    font-size: 20px;
-    line-height: 30px;
+    font-size: 16px;
+    line-height: 24px;
 }
 
 /* Match the channel collapse button to the name size and enlarge its touch target. */
@@ -447,12 +406,12 @@
     position: fixed;
     right: 14px;
     bottom: 46px;
-    width: 58px;
-    height: 58px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     border: 2px solid var(--tmx-accent);
     border-radius: 50%;
-    background: var(--tmx-sidebar) url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23f4f9ff%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%20%3Crect%20x%3D%278%27%20y%3D%272%27%20width%3D%278%27%20height%3D%2713%27%20rx%3D%274%27%2F%3E%3Cpath%20d%3D%27M5%2010v2a7%207%200%200%200%2014%200v-2M12%2019v3M8%2022h8%27%2F%3E%20%3C%2Fsvg%3E") center / 26px no-repeat;
+    background-color: var(--tmx-sidebar);
     box-shadow: 0 0 0 4px #10172899, 0 10px 22px #000000a6;
     color: transparent;
     font-size: 0;

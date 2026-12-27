@@ -356,15 +356,28 @@ function layout__layout_apply()
     {
         _internal__layout_edit_finish(false, false);
     }
+    const panel_layout = getComputedStyle(document.body).getPropertyValue("--panel-layout").trim();
+    const sidebar = panel_layout === "chat-sidebar";
+    const channels_chat = panel_layout === "channels-chat";
+
+    // Keep the log button clear of the full width composer.
+    const log_button = document.getElementById("show-hide-log-button");
+    const menu_group = document.getElementById("head-menu-left-group");
+    if (channels_chat && log_button.parentElement !== menu_group)
+    {
+        menu_group.appendChild(log_button);
+    }
+    else if (!channels_chat && log_button.parentElement === menu_group)
+    {
+        document.getElementById("toggle-microphone").before(log_button);
+    }
+
     if (g_layout.grid_active == false)
     {
         return;
     }
 
     let container = document.getElementById("communication-system-container");
-    const panel_layout = getComputedStyle(document.body).getPropertyValue("--panel-layout").trim();
-    const sidebar = panel_layout === "chat-sidebar";
-    const channels_chat = panel_layout === "channels-chat";
     layout__layout_load_saved_state(sidebar);
     container.toggleAttribute("data-chat-sidebar", sidebar);
 
@@ -424,7 +437,7 @@ function layout__layout_apply()
     for (let i = 0; i < order.length; i++)
     {
         let col = order[i];
-        let holds_input = (g_is_chat_hidden == false && input_column == col);
+        let holds_input = (g_is_chat_hidden == false && (channels_chat || input_column == col));
         row_a.push((holds_input && g_layout.state.input_pos == "top") ? "input" : col);
         row_b.push((holds_input && g_layout.state.input_pos == "bottom") ? "input" : col);
     }
@@ -461,7 +474,7 @@ function layout__layout_apply()
     {
         // extending the adjacent row keeps the other panels rectangular when the toolbar shares a column
         toolbar_row = (toolbar_position === "top" ? row_a : row_b).slice();
-        if (!order.includes(toolbar_column))
+        if (channels_chat || !order.includes(toolbar_column))
         {
             toolbar_row.fill("toolbar");
         }
@@ -501,7 +514,7 @@ function layout__layout_apply()
         panel.style.left = "0px";
     }
 
-    // align the composer with its chat column. the microphone sits outside it
+    // clear the previous layout offset
     g_layout.panels.input.style.paddingLeft = "";
 
     document.getElementById("space-devider3").style.display = "none"; // legacy spacer row, obsolete in the grid

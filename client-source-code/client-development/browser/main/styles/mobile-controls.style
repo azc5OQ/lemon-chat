@@ -1038,6 +1038,80 @@
     }
 }
 
+/* Keep the toolbar on one line even when chat and channels share the screen. */
+:root:has(:is(#style-theme-default-mobile, #style-theme-mobile-2):not([media])) #communication-system-head-menu
+{
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0;
+    min-height: 36px;
+    height: 36px;
+    padding: 0 4px;
+    box-sizing: border-box;
+
+    & #head-menu-left-group
+    {
+        position: static;
+        gap: 0;
+        margin-right: auto;
+    }
+
+    & > input[type="button"]
+    {
+        position: relative;
+        inset: auto;
+        flex: 0 1 36px;
+        min-width: 22px;
+        width: 36px;
+        height: 34px;
+        padding: 0;
+        margin: 0;
+        background-size: 16px 16px;
+        background-position: center;
+        transform: none;
+    }
+
+    @media (max-width: 620px)
+    {
+        & #head-menu-left-group .head-menu-dropdown-button
+        {
+            width: 32px;
+            height: 34px;
+            margin: 0;
+            padding: 0;
+            background-size: 16px 16px;
+            font-size: 0;
+        }
+    }
+}
+
+/* Keep the microphone legible on both dark buttons. */
+:root:has(:is(#style-theme-default-mobile, #style-theme-mobile-2):not([media])) #microphone-push-to-talk-button-touch-device
+{
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23f4f9ff%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%20%3Crect%20x%3D%278%27%20y%3D%272%27%20width%3D%278%27%20height%3D%2713%27%20rx%3D%274%27%2F%3E%3Cpath%20d%3D%27M5%2010v2a7%207%200%200%200%2014%200v-2M12%2019v3M8%2022h8%27%2F%3E%20%3C%2Fsvg%3E");
+    background-size: 18px 18px;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Let the log button share the toolbar with the other mobile controls. */
+:root:has(:is(#style-theme-default-mobile, #style-theme-mobile-2):not([media])) #head-menu-left-group > #show-hide-log-button
+{
+    position: static;
+    box-sizing: border-box;
+    width: 30px;
+    height: 26px;
+    padding: 0;
+    border-radius: 5px;
+    background: rgb(153 178 215 / 14%);
+    color: var(--set-text);
+    opacity: 1;
+    font: 500 12px var(--set-font);
+    transform: none;
+}
+
 /* the text button stands beside the attachment icons */
 :root:has(:is(#style-theme-default-mobile, #style-theme-mobile-2):not([media]))
 {
@@ -1047,18 +1121,14 @@
 :root:has(:is(#style-theme-default-mobile, #style-theme-mobile-2):not([media])) #space-devider4 #chat-input-container-send-chat-input
 {
     width: auto;
-    min-width: 70px;
-    margin: -4px;
-    padding: 0 14px;
+    height: 38px;
+    min-width: 58px;
+    margin: 0;
+    padding: 0 8px;
     background: var(--action-face) padding-box;
     color: var(--action-ink);
     font-size: 14px;
     font-weight: 600;
-}
-
-:root:has(#style-theme-default-mobile:not([media])) #space-devider4 #chat-input-container-send-chat-input
-{
-    margin: 0;
 }
 
 :root:has(:is(#style-theme-mono, #style-theme-simple):not([media])) #space-devider4 #chat-input-container-send-chat-input

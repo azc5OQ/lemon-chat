@@ -1944,22 +1944,19 @@ a-toast:hover {
     display: none !important;
 }
 
-#microphone-push-to-talk-button-touch-device {
+#microphone-push-to-talk-button-touch-device
+{
     display: none;
     position: absolute;
     bottom: 22%;
-    left: calc(50% - 19px);
-    width: 55px;
-    border-radius: 7px;
-    height: 55px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
     background-color: #36393f;
-    transition: all 0.3s;
-    background-repeat: no-repeat;
+    transition: background-color 0.15s ease;
     cursor: pointer;
-    background-size: 32px 32px;
-    background-position: center;
-    border: 0px;
-    background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAE30lEQVR4Xu2ae+jfUxjHX2MyImxJ5hKSrLX5T/xpNZeUkcsfiCSstTFrbRTij03mtpFEolzKJffLpqTUUlptjBqR27BFsdxyp3c7nzy/0/f3+5znfM75RPuc/z7f33Oe5znv53p+55lEv+twYB5wOnAEcGgQ/wXwKfAS8DywtS+1JvUk6BDgBuBSYPcWmX8BTwPLAihVVewDgDOBR4B9nCf5AbgQeMG5z0VeG4CrgDuA3Vxa/Ussb7gauCtzf+u2mgDI8nLl3MM3yguEs2p5Qi0AlNy2ZLj9eBZTOBwLfNVqUidBLQAeBC5x6tJG/gBwWRuR9+81AFCp+zgh23t1/TOUTpXMYqsGAFcCa4ppOJbRQuCekrxrALAWOLWkkobXK6GJKsa+BgAfAkcX03Asow9CMizGvgYAytjepif1QD8C+6YSp9DVAODvFMEdaIrqXJRZONQAQAfrpmwtarSizAYP2InAEAIpftyBpqjXFmU2hMAQAkMOGJLgUAV2gTIY1/m4kvTdB7TpM2HFzSmDbQIHADo0OSlb2zzOZVQX8TiNTptCKYfy0LTJc53JRTwAMLrTa7OIx7optG3yXEZ1EQ8e8N/zgMnA75HbuIzqIg6CfgP2MEKnAL+a75r/FP0e2M/IOjh6LpNue6bEUUOTA8B3wP5GyEHA1+Zb/7o+xqOEg/Z9YIahnw28Y76/BaY5+JEDwHvATCPkBOAt893nw4heoJ81st8FBEryygFAAiW4WVcA95tvPV/dnayBj3ABcK/ZshrQDEKzngHO9rDMAeBaYKUR8hRwnvk+DPikwuPoH8CRgH0cfRs4zsheDqyqDcCJwJtGiBLTdOAn85uesjUPVHLdB8w3DBWGcnlrxOOBDR6hOR6giQ9NcenQ44WBhqI0IFHqGUsga0Bim5EpQC433/IMPc27LmM5AEimJr5uMsI1D6DsrDLUrNOAFwuEgkZklHPEq1kqfx8Be5vfrgNWeKwv2lwApgKfRY+g1wC3RApoVuDODnNCOvziEUn1SeBcI0u9h6y/oy8AJOd2YIkRqGZIMbg5UuIM4NGMcJDbXxCGJy1LDVo+F8m4NcwVes+f7QESpGZIh1XWb5amPZUkt0eaHAjIRVXG1L5OtGT1xwBldBvz2jMLeAM4wDD4MvyuBs29ckOgETQXeDUKJYFyyggQtEfTY82orEqaHZVVHnk5jMONmgM6ClgPKP6bpYR3MvCa++RhQ1cAxEYxrji1S4c5B9iUq1i0bw7wOCBPskuybRi6xZUAQLO/DwPnR9J/AW4MANnq4FFyL2BpqDpx6ChMLgY0PZa9SgAg4VJOCtmOsFFK5eq2MC/8c6KmKm8XAddH/Uaz/YmQIDsdXsxKAdCAoDosi40aj9V8jy5KrwMbQzP1Tbi+aqZIOUEXGY3SK7fI+vFSglSrK2DUGndeJQFolFG8ajrcdoqdFQ1Xbrn8uhLMGh41ABBv3cmVnBZl1P/4fOoHdLvU1Lnu+0VXLQAaJdUx6rqquWHbL6Qc4nPgoTAqX/zgtT0gPqCAVpd4EnBzy+l13Vae0K3OdbFJQXWUYjn7uuxpO1Rtrxyje6/CguQBgBb36dUovQobPGAnAkMIDCEwMQK9hmWvwnaVHNAW4116CO0tarSizBItPADQEYGiRivK7P/oAf8Ae0zZQdfLrKYAAAAASUVORK5CYII=);
 }
 
 #channel-properties-input-container .text-input-container-2 {
@@ -2200,8 +2197,8 @@ div#local-settings-container .local-settings-segment.segment-selected {
 /* keep the microphone above the draft */
 :root
 {
-    --mobile-draft-height: 64px;
-    --mobile-tools-height: 52px;
+    --mobile-draft-height: 56px;
+    --mobile-tools-height: 46px;
 }
 
 :root:has(#chat-reply-preview:not([hidden]))
@@ -2257,13 +2254,13 @@ div#local-settings-container .local-settings-segment.segment-selected {
     box-sizing: border-box;
     width: 100%;
     height: var(--mobile-draft-height);
-    padding: 10px 13px;
+    padding: 7px 12px;
     border: 0;
     outline: none;
     resize: none;
     background: transparent;
     color: #e8ecf2;
-    font: 16px/22px var(--set-font);
+    font: 16px/21px var(--set-font);
 }
 
 #chat-input-container-text-input::placeholder
@@ -2277,7 +2274,7 @@ div#local-settings-container .local-settings-segment.segment-selected {
     position: absolute;
     z-index: 1;
     left: 14px;
-    bottom: -36px;
+    bottom: -33px;
     width: 20px;
     height: 20px;
     border: 2px solid #1b2028;
@@ -2303,21 +2300,21 @@ div#local-settings-container .local-settings-segment.segment-selected {
     box-sizing: border-box;
     min-height: var(--mobile-tools-height);
     gap: 2px;
-    padding: 4px 10px 4px 48px;
+    padding: 3px 6px 3px 44px;
     background: linear-gradient(90deg, transparent, #ffffff21 12%, #ffffff21 88%, transparent) top center / 100% 1px no-repeat;
 }
 
 #space-devider4 :is(.custom-file-upload-button, #stop-song)
 {
     box-sizing: border-box;
-    width: 44px;
-    height: 44px;
+    width: 38px;
+    height: 38px;
     padding: 0;
     border: 4px solid transparent;
-    border-radius: 11px;
+    border-radius: 10px;
     background-color: #8995a8;
     background-position: center;
-    background-size: 19px 19px;
+    background-size: 16px 16px;
     background-clip: padding-box;
     box-shadow: none;
     transition: background-color 0.12s ease;
@@ -2333,22 +2330,6 @@ div#local-settings-container .local-settings-segment.segment-selected {
     font-family: var(--set-font);
     letter-spacing: 0;
     transition: background-color 0.12s ease;
-}
-
-/* keep room for all four attachments */
-@media (max-width: 350px)
-{
-    #space-devider4 .chat-controls-container
-    {
-        gap: 0;
-        padding-right: 7px;
-    }
-
-    #space-devider4 :is(.custom-file-upload-button, #stop-song)
-    {
-        width: 40px;
-        border-inline-width: 2px;
-    }
 }
 
 /* align tools beside the draft */
@@ -2396,8 +2377,7 @@ div#local-settings-container .local-settings-segment.segment-selected {
     }
 }
 
-/* the mic centres on the true middle; the old calc(50% - 19px) assumed a 38px button and the
-   real 55px one sat 9px off. the variable keeps layout.style's pressed state centred too */
+/* Keep the microphone centered while pressed. */
 #microphone-push-to-talk-button-touch-device {
     left: 50%;
     --mic-center-shift: -50%;
@@ -2869,58 +2849,19 @@ div#local-settings-container div#menu-bar-container
 }
 
 /* Match the toolbar height to the available space above the chat. */
-:root:has(#layout-edit-button[style*="display: none"]) #communication-system-head-menu
-{
-    height: 40px;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-}
-
-:root:has(#layout-edit-button[style*="display: none"]) #communication-system-head-menu > :is(#choose-theme-button, #local-settings-button, #hide-chat-button, #clear-chat-button, #show-secret-identity-string, #enter-server-settings)
-{
-    position: relative;
-    inset: auto;
-    margin: 0;
-    width: clamp(32px, 10vw, 40px);
-    height: 40px;
-    transform: none;
-    flex-shrink: 0;
-}
-
-:root:has(#layout-edit-button[style*="display: none"]) #enter-server-settings
+#communication-system-head-menu > #enter-server-settings
 {
     order: -1;
 }
 
-:root:has(#layout-edit-button[style*="display: none"]) :is(#clear-chat-button, #hide-chat-button)
+#communication-system-head-menu > #hide-chat-button
 {
     order: 1;
 }
 
-:root:has(#layout-edit-button[style*="display: none"]) #clear-chat-button
+#communication-system-head-menu > #clear-chat-button
 {
     order: 2;
-}
-
-:root:has(#layout-edit-button[style*="display: none"]) #show-hide-log-button
-{
-    inset: 4px auto auto 194px;
-    color: #d3dae2;
-    opacity: 1;
-    height: 32px;
-    width: 40px;
-    border-radius: 6px;
-    background: #303842;
-}
-
-/* Keep the log button clear of Send. */
-:root:has(#communication-system-head-menu[data-layout-toolbar]) #show-hide-log-button
-{
-    left: 0;
-    right: auto;
-    border-radius: 0 4px 0 0;
 }
 
 /* Use a grid while chat is visible on touch screens so the chat fits the space beside the channel list. */
@@ -2928,7 +2869,7 @@ div#local-settings-container div#menu-bar-container
 {
     display: grid !important;
     grid-template-columns: var(--mobile-tree-width, 30%) minmax(0, 1fr);
-    height: calc(100dvh / var(--ui-display-scale, 1) - 40px);
+    height: calc(100dvh / var(--ui-display-scale, 1) - 36px);
     grid-template-rows: minmax(0, 1fr) auto;
 }
 
@@ -2976,7 +2917,7 @@ div#local-settings-container div#menu-bar-container
         box-sizing: border-box;
         width: 100%;
         height: auto !important;
-        max-height: calc(100% - 72px);
+        max-height: calc(100% - 54px);
         margin: 0;
         padding-top: 6px;
         /* the rows start at the left edge of the column */
@@ -3100,31 +3041,6 @@ div#local-settings-container div#menu-bar-container
     display: none !important;
 }
 
-#layout-edit-button
-{
-    right: 59px;
-}
-
-:root:not(:has(#layout-edit-button[style*="display: none"])) #choose-theme-button
-{
-    right: 87px;
-}
-
-:root:not(:has(#layout-edit-button[style*="display: none"])) #local-settings-button
-{
-    right: 116px;
-}
-
-:root:not(:has(#layout-edit-button[style*="display: none"])) #show-secret-identity-string
-{
-    right: 144px;
-}
-
-:root:not(:has(#layout-edit-button[style*="display: none"])) #enter-server-settings
-{
-    right: 172px;
-}
-
 /* Replace conversation tabs with a selector in the same bar. */
 #chat-window-container > #chat-context-selectors-container
 {
@@ -3193,18 +3109,4 @@ div#local-settings-container div#menu-bar-container
 {
     opacity: 0.4;
     cursor: not-allowed;
-}
-
-@media (max-width: 620px)
-{
-    :root:has(#layout-edit-button[style*="display: none"]) #show-hide-log-button
-    {
-        left: 92px;
-        width: 34px;
-    }
-
-    :root #head-menu-left-group .head-menu-dropdown-button
-    {
-        height: 36px;
-    }
 }
