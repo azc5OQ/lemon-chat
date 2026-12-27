@@ -1,9 +1,8 @@
-/* Mobile 2 adds touch sizing to Termix. Wide touch screens show channels beside chat. Narrow screens switch between them and keep current channel members beside chat. The full member list opens over the page. Desktop layouts remain in Termix. */
+/* Phones open in chat. Tablets also show the channel tree. */
 :root
 {
-    /* The login code (dispatch.js) reads this value: with 1, a login on a touch screen opens the chat with the
-       people of the current channel beside it, not the channel tree alone. */
     --chat-shown-after-login: 1;
+    --panel-layout: channels-chat;
     --mobile2-top: 56px;
     --tree-icon-size: 20px;
 }
@@ -94,27 +93,6 @@
     order: 7;
 }
 
-/* The button that shows and hides the list of all people: the last button of the top bar. */
-:root:has(#layout-edit-button[style*="display: none"]) #communication-system-head-menu > #show-hide-member-list-button
-{
-    display: block !important;
-    order: 8;
-    border-radius: 9px;
-    background: transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23dce8f7%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%20%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.2%27%2F%3E%3Cpath%20d%3D%27M3%2019c0-3.3%202.7-5.6%206-5.6s6%202.3%206%205.6%27%2F%3E%3Ccircle%20cx%3D%2717.2%27%20cy%3D%279%27%20r%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M17%2013.6c2.4.3%204%202.1%204%204.9%27%2F%3E%20%3C%2Fsvg%3E") center / 22px no-repeat;
-}
-
-:root:has(#layout-edit-button[style*="display: none"]) #communication-system-head-menu > #show-hide-member-list-button.member-list-shown
-{
-    background-color: var(--tmx-active);
-    box-shadow: inset 0 0 0 1.5px var(--tmx-accent);
-}
-
-/* the part with the details of one person is not shown while no person is chosen */
-#current-client-description:has(#current-client-description-client-name:empty)
-{
-    display: none;
-}
-
 /* The page under the top bar is as high as the rest of the screen. Only a panel scrolls, not the page. */
 :root:has(#layout-edit-button[style*="display: none"]) #communication-system-container[style*="display: block"]
 {
@@ -128,49 +106,10 @@
     overflow: visible;
 }
 
-:root:has(#layout-edit-button[style*="display: none"]) #member-list-container
-{
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-}
-
-/* Open the member list over the right side. Reserve scrolling space below the microphone button. */
-:root:has(#layout-edit-button[style*="display: none"]) #space-devider-42
+:root #member-list-container,
+:root #space-devider-42
 {
     display: none !important;
-}
-
-:root:has(#layout-edit-button[style*="display: none"]):has(#show-hide-member-list-button.member-list-shown) #space-devider-42
-{
-    display: flex !important;
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 2;
-    box-sizing: border-box;
-    width: min(300px, 80%) !important;
-    height: auto !important;
-    border-left: 1px solid var(--tmx-line);
-    box-shadow: -14px 0 30px #0a101c99;
-}
-
-:root:has(#layout-edit-button[style*="display: none"]) #member-list-body
-{
-    padding-bottom: 112px;
-}
-
-/* Blur and dim the page behind the open member list. Clicking the backdrop closes it. */
-:root:has(#layout-edit-button[style*="display: none"]):has(#show-hide-member-list-button.member-list-shown) #communication-system-container[style*="display: block"]::before
-{
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    background: #0a101c80;
-    -webkit-backdrop-filter: blur(5px);
-    backdrop-filter: blur(5px);
 }
 
 :root:has(#layout-edit-button[style*="display: none"]) #space-devider4
@@ -178,6 +117,14 @@
     box-sizing: border-box;
     width: auto !important;
     padding: 8px 10px 10px;
+}
+
+/* Keep the log button clear of Send. */
+:root:has(#communication-system-head-menu[data-layout-toolbar]) #show-hide-log-button
+{
+    left: 0;
+    right: auto;
+    border-radius: 0 4px 0 0;
 }
 
 /* A wide touch screen: two columns. With the chat switched off the tree takes the whole width. */
@@ -230,7 +177,6 @@
         flex-direction: column;
     }
 
-    /* the first screen: the channel tree fills the page */
     :root:has(#layout-edit-button[style*="display: none"]) #space-devider1
     {
         flex: 1 1 0;
@@ -241,169 +187,10 @@
         overflow-y: auto;
     }
 
-    /* Place the chat and composer beside a narrow column of current channel members. */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden))
-    {
-        --mobile2-people-width: clamp(108px, calc(28vw / var(--ui-display-scale, 1)), 156px);
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #communication-system-container[style*="display: block"]
-    {
-        display: grid !important;
-        grid-template-columns: var(--mobile2-people-width) minmax(0, 1fr);
-        grid-template-rows: minmax(0, 1fr) auto;
-    }
-
-    /* an empty part of the page between the panels; in a grid it would take a place of its own */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #communication-system-container > div:not([id])
-    {
-        display: none;
-    }
-
+    /* Switch between chat and channels. */
     :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #space-devider1
     {
-        grid-area: 1 / 1;
-        width: auto !important;
-        max-height: none;
-        border-right: 1px solid var(--tmx-line);
-        overflow: hidden;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #space-devider2
-    {
-        grid-area: 1 / 2;
-        width: auto !important;
-        min-width: 0;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #space-devider4
-    {
-        grid-area: 2 / 1 / 3 / 3;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container
-    {
-        box-sizing: border-box;
-        height: 100%;
-        max-height: 100%;
-        padding: 6px;
-        --tree-row-inset: 0px;
-        overflow-x: hidden;
-        overflow-y: auto;
-        /* the list is moved with a finger; a scroll bar would take a part of the names */
-        scrollbar-width: none;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #idle-clients-container
-    {
         display: none !important;
-    }
-
-    /* a person's row is shown also while the channel is collapsed in the tree */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client
-    {
-        display: flex !important;
-        min-width: 0;
-        align-items: center;
-        box-sizing: border-box;
-        width: 100%;
-        min-height: 48px;
-        max-height: none !important;
-        column-gap: 0;
-        margin: 0 0 5px;
-        padding: 6px;
-        border-radius: 7px;
-        background-image: linear-gradient(180deg, #93baff20, #4260990e);
-        box-shadow: inset 0 1px #b7d4ff14, inset 0 -1px #08142780;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client:has(> .client-audio-state-microphone-active)
-    {
-        background-image: linear-gradient(180deg, #47d9b737, #266e7a24);
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > .client-audio-state
-    {
-        margin: 0 6px 0 0;
-        align-self: center;
-    }
-
-    /* Leave the full name width in the narrow people list. */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client:has(> .connected-client-p-received-messages-number:not([hidden]))
-    {
-        max-height: none !important;
-        padding-bottom: 22px;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > .connected-client-p-received-messages-number
-    {
-        position: absolute;
-        inset: auto auto 3px 32px;
-        margin: 0;
-    }
-
-    /* The channel tree is flat. Hide channel rows and users separated from the local user by a channel row. */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .single-channel,
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client:has(~ .single-channel ~ .connected-local-client),
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-local-client ~ .single-channel ~ .connected-client
-    {
-        display: none !important;
-    }
-
-    /* the empty part that moves a row to the right by the depth of its channel, the flag and the group pictures */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > :is(div:first-child, .connected-client-country-flag, .client-groups)
-    {
-        display: none !important;
-    }
-
-    /* Align song titles with names. */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client:has(> .marquee-music-playing-container[style*="inline-block"])
-    {
-        flex-wrap: wrap;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > .marquee-music-playing-container[style*="inline-block"]
-    {
-        flex: 0 0 calc(100% - 26px);
-        max-width: calc(100% - 26px);
-        margin-left: 26px;
-        font-size: 11px;
-    }
-
-    /* Wrap names without moving the audio indicator. */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > :is(.connected-client-p, #connected-local-client-input)
-    {
-        flex: 1 1 0;
-        width: 0;
-        min-width: 0;
-        overflow: hidden;
-        padding: 0;
-        margin: 0;
-        font: 600 16px/20px var(--set-font);
-        color: var(--tmx-text) !important;
-        text-align: left;
-        text-overflow: ellipsis;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > .connected-client-p
-    {
-        display: block;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client .client-name-text
-    {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
-        overflow-wrap: anywhere;
-        white-space: normal;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > #connected-local-client-input
-    {
-        display: block;
-        white-space: nowrap;
     }
 
     :root:has(#layout-edit-button[style*="display: none"]) #space-devider2
@@ -446,6 +233,65 @@
     :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #show-hide-log-button
     {
         display: none;
+    }
+}
+
+/* Leave room for the microphone. */
+@media (max-width: 767px), (max-width: 932px) and (max-height: 500px)
+{
+    #space-devider4 #color-picker-selector-div
+    {
+        left: 9px;
+        bottom: 14px;
+        width: 26px;
+        height: 26px;
+    }
+
+    #space-devider4 #chat-input-font-size-range
+    {
+        left: 44px;
+        bottom: 17px;
+        width: clamp(42px, 100% - 255px, 100px);
+    }
+
+    @container (max-width: 286px)
+    {
+        #space-devider4 #chat-input-font-size-range
+        {
+            left: auto;
+            right: 12px;
+            width: 68px;
+        }
+    }
+
+    :root:has(#microphone-push-to-talk-button-touch-device[style*="display: block"]) #space-devider4
+    {
+        & #color-picker-selector-div
+        {
+            left: 58px;
+        }
+
+        & #chat-input-font-size-range
+        {
+            left: 92px;
+            width: clamp(48px, 100% - 302px, 100px);
+        }
+
+        @container (max-width: 350px)
+        {
+            & #chat-input-font-size-range
+            {
+                left: auto;
+                right: 12px;
+                top: 10px;
+                width: 68px;
+            }
+
+            & #chat-input-container-text-input
+            {
+                padding-right: 82px;
+            }
+        }
     }
 }
 
@@ -494,17 +340,22 @@
     line-height: 32px;
 }
 
-#channel-list-container .connected-client,
-#idle-clients-container .connected-client
-{
-    min-height: 42px;
-}
-
-.single-channel-name-p,
-:is(#channel-list-container, #idle-clients-container, #member-list-body) :is(.connected-client-p, .connected-client-p-music-bot),
-#connected-local-client-input
+.single-channel-name-p
 {
     font-size: 16px;
+}
+
+:is(#channel-list-container, #idle-clients-container) > .connected-client
+{
+    margin: 0;
+    padding: 3px 9px 3px 6px;
+    border-radius: 0;
+    --user-row-tint: 148 179 231;
+}
+
+:is(#channel-list-container, #idle-clients-container) > .connected-local-client
+{
+    --user-row-tint: 170 148 255;
 }
 
 /* The local settings fill the screen; the rules are in styles/settings-phone.style, which template.html
@@ -579,11 +430,6 @@
     color: var(--tmx-muted);
     font-size: 20px;
     line-height: 30px;
-}
-
-:is(#channel-list-container, #idle-clients-container) > .connected-client
-{
-    margin-left: 16px;
 }
 
 /* Match the channel collapse button to the name size and enlarge its touch target. */

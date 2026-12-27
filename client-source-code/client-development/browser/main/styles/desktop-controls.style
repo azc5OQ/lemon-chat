@@ -269,6 +269,7 @@
 
 :root :is(#container-2, #local-settings-container, #server-settings-tab) > #menu-bar-container,
 :root #server-info-dialog #server-info-header,
+:root #chat-color-menu #chat-color-header,
 :root #groups-dialog .groups-titlebar
 {
     border: 0;

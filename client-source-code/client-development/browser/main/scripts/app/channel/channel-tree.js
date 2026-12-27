@@ -1125,88 +1125,75 @@ function channel_tree__pump_avatar_load_queue(chunk_size)
  */
 function channel_tree__refresh_people_counts()
 {
-    let people_by_channel = {};
-
-    // only with a page
-    if (!G_HAS_DOM)
+    if (!G_HAS_DOM || !document.body.classList.contains("show-channel-people-in-channel-list"))
     {
         return;
     }
 
-    // collect the people
-    for (let client of g_client_list)
+    const show_pictures = g_server_policy.is_avatar_upload_allowed && main__is_current_theme_for_phones();
+    const channels = new Map();
+
+    // count active users
+    for (const client of g_client_list)
     {
-        if (client.is_music_bot == true || client.is_idle == true)
+        if (client.is_music_bot || client.is_idle)
         {
             continue;
         }
-        if (people_by_channel[client.channel_id] == null)
+        const id = String(client.channel_id);
+        let people = channels.get(id);
+        if (!people)
         {
-            people_by_channel[client.channel_id] = [];
+            people = { count: 0, pictures: [] };
+            channels.set(id, people);
         }
-        people_by_channel[client.channel_id].push(client);
+        people.count++;
+        if (show_pictures && people.pictures.length < 3 && client.base64_avatar)
+        {
+            people.pictures.push(client.base64_avatar);
+        }
     }
 
-    // update each row
-    for (let row of document.querySelectorAll("#channel-list-container .single-channel"))
+    for (const row of document.querySelectorAll("#channel-list-container .single-channel"))
     {
-        let people = people_by_channel[row.getAttribute("data-channel-id")] || [];
+        const people = channels.get(row.dataset.channelId);
         let element = row.querySelector(":scope > .single-channel-people");
-        let shown = people.slice(0, 3);
-        let state = people.length + ":" + shown.map(function(client)
+        if (!people)
         {
-            return client.client_id + "/" + (client.base64_avatar || "").length;
-        }).join(",");
-        let count = null;
-
-        // nobody inside
-        if (people.length == 0)
-        {
-            if (element != null)
-            {
-                element.remove();
-            }
+            element?.remove();
             continue;
         }
 
-        // nothing changed
-        if (element != null && element.getAttribute("data-people") === state)
+        // reuse unchanged rows
+        if (element && element.childElementCount === people.pictures.length + 1 &&
+            element.lastElementChild.textContent === String(people.count) &&
+            people.pictures.every((src, index) => element.children[index].getAttribute("src") === src))
         {
             continue;
         }
-
-        // create the element
-        if (element == null)
+        if (!element)
         {
             element = document.createElement("div");
             element.className = "single-channel-people";
             row.appendChild(element);
         }
 
-        // up to three pictures
-        element.textContent = "";
-        for (let client of shown)
+        // omit missing photos
+        element.replaceChildren();
+        for (const src of people.pictures)
         {
-            let picture = document.createElement("span");
+            const picture = document.createElement("img");
             picture.className = "single-channel-people-picture";
-            if (client.base64_avatar && g_server_policy.is_avatar_upload_allowed == true)
-            {
-                picture.style.backgroundImage = "url(" + client.base64_avatar + ")";
-            }
-            else
-            {
-                picture.textContent = String(client.username || "").charAt(0);
-            }
+            picture.alt = "";
+            picture.src = src;
             element.appendChild(picture);
         }
 
-        // the number
-        count = document.createElement("span");
+        const count = document.createElement("span");
         count.className = "single-channel-people-count";
-        count.textContent = people.length;
+        count.textContent = people.count;
         element.appendChild(count);
-        element.setAttribute("data-people", state);
-        element.setAttribute("aria-label", people.length == 1 ? "1 person in this channel" : people.length + " people in this channel");
+        element.setAttribute("aria-label", people.count === 1 ? "1 person in this channel" : people.count + " people in this channel");
     }
 }
 
@@ -1239,6 +1226,20 @@ function channel_tree__setup_icon_preference()
         {
             utils__storage_set(storage_key, checkbox.checked ? "1" : "0");
             document.body.classList.toggle(body_class, checkbox.checked);
+            if (name === "channel-people")
+            {
+                if (checkbox.checked)
+                {
+                    channel_tree__refresh_people_counts();
+                }
+                else
+                {
+                    for (const element of document.querySelectorAll("#channel-list-container .single-channel-people"))
+                    {
+                        element.remove();
+                    }
+                }
+            }
         };
     }
 

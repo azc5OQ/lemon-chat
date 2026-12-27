@@ -58,10 +58,11 @@ function keys__are_message_keys_valid(keys)
  * @param array keys -> four fresh content keys and IVs
  * @param string plaintext -> text or picture data URL
  * @param number padding -> minimum plaintext size, defaults to 1024 bytes
+ * @param function on_layer -> optional callback after each encryption layer
  *
  * @return string|null internal {data} envelope, or null on failure
  */
-function keys__encrypt_direct_content(keys, plaintext, padding)
+function keys__encrypt_direct_content(keys, plaintext, padding, on_layer)
 {
     let floor = typeof padding === "number" ? padding : 1024;
     let bytes = null;
@@ -83,8 +84,9 @@ function keys__encrypt_direct_content(keys, plaintext, padding)
         for (key of keys)
         {
             data = keys__aes_ctr(key.key_bytes, key.iv_bytes, data);
+            on_layer?.();
         }
-        result = JSON.stringify({data: keys___packet_to_base64(data)});
+        result = JSON.stringify({ data: keys___packet_to_base64(data) });
         return result.length <= 40 * 1024 * 1024 ? result : null;
     }
     catch (error)
@@ -132,13 +134,13 @@ function keys__decrypt_direct_content(keys, content)
         }
         end = data.indexOf(0);
         if (end >= 0 && data.subarray(end).some(function(byte)
-        {
-            return byte !== 0;
-        }))
+            {
+                return byte !== 0;
+            }))
         {
             return null;
         }
-        return new TextDecoder("utf-8", {fatal: true}).decode(end >= 0 ? data.subarray(0, end) : data);
+        return new TextDecoder("utf-8", { fatal: true }).decode(end >= 0 ? data.subarray(0, end) : data);
     }
     catch (error)
     {
@@ -180,7 +182,7 @@ function keys__seal_direct_content(public_key, keys, content)
             {
                 return null;
             }
-            value = JSON.stringify({data: body.data, tag: body.tag});
+            value = JSON.stringify({ data: body.data, tag: body.tag });
         }
         else
         {
@@ -192,12 +194,12 @@ function keys__seal_direct_content(public_key, keys, content)
         }
 
         // protect the four key and IV pairs
-        encrypted_keys = lemon_crypto.encrypt(JSON.stringify({keys: keys}), public_key);
+        encrypted_keys = lemon_crypto.encrypt(JSON.stringify({ keys: keys }), public_key);
         if (encrypted_keys == null || encrypted_keys.status !== "success")
         {
             return null;
         }
-        return {message_keys: encrypted_keys.cipher, message_value: value};
+        return { message_keys: encrypted_keys.cipher, message_value: value };
     }
     catch (error)
     {
@@ -249,9 +251,9 @@ function keys__open_direct_content(envelope, private_key)
         }
         else
         {
-            body = {data: envelope.message_value};
+            body = { data: envelope.message_value };
         }
-        return {keys: protected_keys.keys, value: JSON.stringify(body)};
+        return { keys: protected_keys.keys, value: JSON.stringify(body) };
     }
     catch (error)
     {
@@ -391,7 +393,7 @@ function keys__seal_channel_content(keys, content)
             packet.set(tag, 17);
         }
         packet.set(data, offset);
-        result = JSON.stringify({message_value: keys___packet_to_base64(packet)});
+        result = JSON.stringify({ message_value: keys___packet_to_base64(packet) });
         return result.length <= 40 * 1024 * 1024 ? result : null;
     }
     catch (error)
@@ -441,7 +443,7 @@ function keys__open_channel_content(keys, encrypted)
 
         // restore the IV locally
         iv = new aesjs.ModeOfOperation.ecb(keys___channel_iv_key(keys)).decrypt(packet.subarray(1, 17));
-        body = {iv: keys___packet_to_base64(iv), data: keys___packet_to_base64(packet.subarray(offset))};
+        body = { iv: keys___packet_to_base64(iv), data: keys___packet_to_base64(packet.subarray(offset)) };
         if (packet[0] === 1)
         {
             body.v = 2;
@@ -856,7 +858,8 @@ function keys__init_keys_object()
         }
     }
 
-    g_data_processing_worker.postMessage({
+    g_data_processing_worker.postMessage(
+    {
         type: "mainthread__metadata_keys",
         value: g_metadata_keys
     });
@@ -947,10 +950,11 @@ function keys__decrypt_data_with_aes_keys(keys, data)
  *
  * @param array keys -> the key layers, each with key_bytes and iv_bytes
  * @param string string_to_encrypt -> the plaintext
+ * @param function on_layer -> optional callback after each encryption layer
  *
  * @return string a JSON text { "iv": <base64 of the message iv>, "data": <base64 of the ciphertext> }
  */
-function keys__encrypt_with_aes_keys_and_convert_to_base64(keys, string_to_encrypt)
+function keys__encrypt_with_aes_keys_and_convert_to_base64(keys, string_to_encrypt, on_layer)
 {
     let textBytes = aesjs.utils.utf8.toBytes(string_to_encrypt);
     let byteArrayToSend = new Uint8Array(textBytes.length > 1024 ? textBytes.length : 1024);
@@ -964,6 +968,7 @@ function keys__encrypt_with_aes_keys_and_convert_to_base64(keys, string_to_encry
     for (let i = 0; i < keys.length; i++)
     {
         encrypted_data_in_current_iteration = keys__aes_ctr(keys[i].key_bytes, keys__media_xor_blocks(keys[i].iv_bytes, message_iv), encrypted_data_in_current_iteration);
+        on_layer?.();
     }
     return JSON.stringify({ iv: utils__bytesToBase64String(message_iv), data: utils__bytesToBase64String(encrypted_data_in_current_iteration) });
 }
@@ -1156,7 +1161,7 @@ function keys__encrypt_all_message_data_and_convert_to_base64(string_to_encrypt)
     {
         // the key made from this connection's shared secret is first in the
         // list. encrypt with it first, then with the keys from the server settings
-        encrypted_data_in_current_iteration = keys__crypt_metadata_layer( g_metadata_keys[i], message_iv, encrypted_data_in_current_iteration, true);
+        encrypted_data_in_current_iteration = keys__crypt_metadata_layer(g_metadata_keys[i], message_iv, encrypted_data_in_current_iteration, true);
     }
 
     // encode the result even when no encryption layers are configured
@@ -1356,7 +1361,8 @@ function keys__maintainer_keys_wait_timer_fired()
 
     // the server records one reset vote per client
     let message_object = {
-        message: {
+        message:
+        {
             type: "reset_channel_maintainer"
         }
     };
@@ -1473,7 +1479,6 @@ function keys__channel_member_left(client)
         keys__arm_maintainer_keys_wait_timer();
     }
 }
-
 
 /**
  * @brief stops unfinished channel key work when its member list is no longer current
@@ -1596,8 +1601,7 @@ function keys__start_pending_channel_key_creation()
     // more arrivals must not keep restarting the wait, or the keys may never be sent
     channel_key_creation_timer = setTimeout(function()
     {
-        let request =
-        {
+        let request = {
             type: "mainthread__create_websocket_channel_keys_message",
             generation: ++channel_key_creation_generation,
             channel_id: g_current_channel_id,
@@ -1612,14 +1616,18 @@ function keys__start_pending_channel_key_creation()
             channel_key_creation_arrivals.clear();
             return;
         }
-        request.maintainer_generation = g_channel_list[ channel_tree__get_channel_index_in_array_by_channel_id(g_channel_list, request.channel_id)].maintainer_generation;
+        request.maintainer_generation = g_channel_list[channel_tree__get_channel_index_in_array_by_channel_id(g_channel_list, request.channel_id)].maintainer_generation;
         request.clients = g_client_list.filter(function(client)
         {
             return client.channel_id === request.channel_id && !client.is_idle && !client.is_music_bot;
         }).map(function(client)
         {
-            return { client_id: client.client_id, username: client.username,
-                channel_id: client.channel_id, public_key: client.public_key };
+            return {
+                client_id: client.client_id,
+                username: client.username,
+                channel_id: client.channel_id,
+                public_key: client.public_key
+            };
         });
         request.reuse_existing_keys = !channel_key_creation_force_fresh && g_current_channel_keys != null && keys__may_reuse_channel_keys("join", request.clients.length);
         request.arriving_client_ids = Array.from(channel_key_creation_arrivals);
@@ -1716,8 +1724,7 @@ function keys__set_media_keys_from_host(encryption_key_hex, checksum_key_hex, se
             iv_bytes: null
         });
     }
-    g_media_keys_from_host =
-    {
+    g_media_keys_from_host = {
         key_bytes: keys__hex_to_bytes(encryption_key_hex),
         mac_bytes: keys__hex_to_bytes(checksum_key_hex)
     };
@@ -1751,12 +1758,15 @@ function keys__media_session_layer()
         if (g_metadata_keys[i].mac_bytes)
         {
             let first = g_metadata_keys[i];
-            return { key_bytes: first.key_bytes, mac_bytes: first.mac_bytes,
+            return {
+                key_bytes: first.key_bytes,
+                mac_bytes: first.mac_bytes,
                 receive_mac_bytes: first.receive_mac_bytes,
                 layers: g_metadata_keys.filter(function(layer)
                 {
                     return layer.session_layer || layer.mac_bytes;
-                }) };
+                })
+            };
         }
     }
     return g_media_keys_from_host;

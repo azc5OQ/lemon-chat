@@ -25,7 +25,7 @@ Knowing the admin password does not skip the normal connection requirements. Con
 
 **The admin-password login is the lock icon in the upper toolbar of the connected chat window.** Click that icon to open **Admin Password**. This is where you enter the server's admin password before opening Server administration.
 
-These steps use the **Default** theme. If your theme hides the administration buttons, choose **theme**, then **Default**. For example, Pocket hides both the admin-password and server-settings buttons.
+These steps use the **Default** theme. If your theme hides the administration buttons, choose **theme**, then **Default**.
 
 ### 1. Find the lock icon in the upper toolbar
 
@@ -263,7 +263,7 @@ Ports, total client slots and enabling the group system are examples of options 
 
 | Situation | What to check |
 | --- | --- |
-| The admin-password button is missing | Switch to **theme → Default** and look for the padlock in the connected toolbar. Pocket hides it. |
+| The admin-password button is missing | Switch to **theme → Default** and look for the padlock in the connected toolbar. |
 | The password dialog closes but Server administration is unavailable | Check that you used this server's current admin password, not its connection key or a channel password. Closing the dialog does not confirm acceptance. |
 | Repeated password attempts stop working | The server allows five admin-password attempts per IP address in a 60-second window. Wait for the window to expire before trying again; people sharing an IP share this limit. |
 | A group named Admin cannot open server settings | Check for membership in the built-in Admin group, not a custom group made from the Admin preset. |

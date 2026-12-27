@@ -1030,7 +1030,7 @@ a-toast:hover {
     width: 84%;
     max-width: 527px;
     white-space: normal;
-    color: #1a1a1a !important;
+    --chat-default-message-color: #1a1a1a;
 }
 
 #server-settings-tab-groups-container {
@@ -1045,66 +1045,6 @@ a-toast:hover {
 .local-single-chat-message-content-p:hover {
     border-radius: 5px;
     background-color: #d8eaf8;
-}
-
-.custom-font-usage-Yellowtail {
-    font-family: Yellowtail !important;
-}
-
-.custom-font-usage-Bruno-Ace-SC {
-    font-family: Bruno Ace SC !important;
-}
-
-.custom-font-usage-Raleway {
-    font-family: Raleway !important;
-}
-
-.custom-font-usage-Kavoon {
-    font-family: Kavoon !important;
-}
-
-.custom-font-usage-Reenie-Beanie {
-    font-family: Reenie Beanie !important;
-}
-
-.custom-font-usage-Sacramento {
-    font-family: Sacramento !important;
-}
-
-.custom-font-usage-Sofia {
-    font-family: Sofia !important;
-}
-
-.custom-font-usage-Nova-Mono {
-    font-family: Nova Mono !important;
-}
-
-.custom-font-usage-Codystar {
-    font-family: Codystar !important;
-}
-
-.custom-font-usage-Londrina-Outline {
-    font-family: Londrina Outline !important;
-}
-
-.custom-font-usage-Mystery-Quest {
-    font-family: Mystery Quest !important;
-}
-
-.custom-font-usage-Nosifer {
-    font-family: Nosifer !important;
-}
-
-.custom-font-usage-Simonetta {
-    font-family: Simonetta !important;
-}
-
-.custom-font-usage-Hanalei {
-    font-family: Hanalei !important;
-}
-
-.custom-font-usage-Just-Me-Again-Down-Here {
-    font-family: Just Me Again Down Here !important;
 }
 
 .connected-local-client {
@@ -3450,7 +3390,7 @@ body:not(.android-app) #container-2
     color: #ffffff;
 }
 
-:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #video-stream-popup)
+:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #chat-color-menu, #video-stream-popup)
 {
     --groups-panel: #f0f0f0;
     --groups-list-background: #ffffff;
@@ -3629,4 +3569,104 @@ body:not(.android-app) #container-2
 {
     background: var(--set-accent) !important;
     color: #ffffff !important;
+}
+
+/* The picker moves out of the toolbar when it opens. */
+:root:has(#style-theme-hybrid:not([media]))
+{
+    & body > #choose-theme-button-list[data-positioned],
+    & .head-menu-dropdown-list
+    {
+        padding: 2px;
+        border: 1px solid #838b95;
+        border-radius: 0;
+        background: #f7f7f7;
+        color: #141414;
+        box-shadow: inset 1px 1px #fff, inset -1px -1px #dedede, 2px 2px 3px #0003;
+        font: 12px/18px Tahoma, sans-serif;
+    }
+
+    & body > #choose-theme-button-list[data-positioned]
+    {
+        width: 194px;
+    }
+
+    & #choose-theme-button-list > .choose-theme-item,
+    & .head-menu-dropdown-list .head-menu-dropdown-item
+    {
+        position: relative;
+        min-height: 26px;
+        box-sizing: border-box;
+        padding: 3px 10px;
+        border: 1px solid transparent;
+        border-radius: 0;
+        font: 12px/18px Tahoma, sans-serif;
+    }
+
+    & #choose-theme-button-list > .choose-theme-item
+    {
+        padding-left: 26px;
+    }
+
+    @media (pointer: coarse)
+    {
+        & #choose-theme-button-list > .choose-theme-item
+        {
+            min-height: 44px;
+        }
+    }
+
+    & #choose-theme-button-list > [data-name="hybrid"]::before
+    {
+        content: "\2713";
+        position: absolute;
+        left: 6px;
+        font: bold 13px/18px "Segoe UI Symbol", sans-serif;
+        color: #164a7e;
+    }
+
+    & #choose-theme-button-list > .choose-theme-item:is(:hover, :focus-visible),
+    & .head-menu-dropdown-item:not(.is-disabled):is(:hover, :focus-visible)
+    {
+        background: #dcebf8 !important;
+        border-color: #83a9cc;
+        color: #102c44;
+        box-shadow: inset 0 1px #f7fbff;
+    }
+
+    & :is([data-window-layer] > div:has(> #menu-bar-container), #container-2, #server-settings-tab, #local-settings-container, #server-info-dialog, #groups-dialog, #groups-icon-picker, #groups-log-dialog, #moderation-dialog, #client-log-window, #video-stream-popup)
+    {
+        border: 1px solid #596976 !important;
+        border-radius: 0 !important;
+        box-shadow: inset 1px 1px #fff, inset -1px -1px #b6bec4, 2px 3px 6px #0003 !important;
+    }
+
+    & #local-settings-container > #menu-bar-container
+    {
+        min-height: 30px;
+        box-sizing: border-box;
+    }
+
+    & #menu-bar-container > :is(.dialog-title, #local-settings-title)
+    {
+        position: absolute;
+        inset: 50% 40px auto 9px;
+        transform: translateY(-50%);
+        margin: 0;
+        padding: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: left;
+        text-transform: capitalize;
+    }
+
+    & #menu-bar-container > .close-button
+    {
+        position: absolute;
+        top: 50%;
+        right: 4px;
+        transform: translateY(-50%);
+        margin: 0;
+    }
 }

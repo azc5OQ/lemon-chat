@@ -1,0 +1,289 @@
+/* Fumble shares the base panels. Only Hybrid v1 loads these controls. */
+
+#communication-system-container
+{
+    background-color: #efefef !important;
+}
+
+#communication-system-head-menu
+{
+    background: #efefef !important;
+    border-bottom: 1px solid #b6b6b6 !important;
+    box-shadow: inset 0 1px #fff, 0 1px #f8f8f8 !important;
+}
+
+#communication-system-head-menu > input[type="button"]:is(#local-settings-button, #show-admin-password-entry)
+{
+    margin-left: 5px;
+    box-shadow: -4px 0 #efefef, -5px 0 #b9b9b9 !important;
+}
+
+#communication-system-head-menu .head-menu-dropdown-button
+{
+    text-transform: capitalize;
+    font: 12px "Segoe UI", sans-serif !important;
+}
+
+#communication-system-container :is(#space-devider1, #space-devider2, #space-devider-42, #space-devider4)
+{
+    border: 1px solid #878787 !important;
+    box-shadow: 0 0 0 1px #fff, 0 0 0 2px #dedede !important;
+}
+
+#space-devider2 #chat-context-selectors-container
+{
+    background: #efefef;
+    padding: 2px 3px 0;
+    border-bottom: 1px solid #ababab;
+
+    & .chat-context-selector
+    {
+        border: 1px solid #d8d8d8;
+        border-radius: 0;
+        background: #efefef !important;
+        box-shadow: none;
+    }
+
+    /* The client marks the selected tab with an inline colour. */
+    & .chat-context-selector:is([style*="background-color: rgb(54, 57, 63)"], [style*="background-color: #36393f"])
+    {
+        border-color: #aaa;
+        border-bottom-color: #fff;
+        background: #fff !important;
+        box-shadow: none;
+    }
+}
+
+#space-devider4 #chat-input-file-input-container
+{
+    border: 1px solid #7a7a7a;
+    box-shadow: none;
+
+    &:focus-within
+    {
+        border-color: #0078d7;
+    }
+}
+
+#space-devider4 :is(.custom-file-upload-button, #stop-song)
+{
+    border-color: transparent;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+
+    &:hover
+    {
+        border-color: #91b4d2;
+        background-color: #e0effa;
+    }
+}
+
+:root :is(
+    #space-devider4 #chat-input-container-send-chat-input,
+    #local-settings-container .local-settings-chat-scale-controls input[type="button"],
+    #show-hide-log-button,
+    #admin-password-enter .button-1)
+{
+    box-sizing: border-box;
+    background: #e1e1e1 !important;
+    border: 1px solid #adadad !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #141414 !important;
+    font: 12px "Segoe UI", sans-serif !important;
+    text-transform: capitalize;
+    cursor: default;
+    padding: 1px 10px;
+    transition: none;
+    transform: none !important;
+    filter: none !important;
+
+    @media (pointer: fine)
+    {
+        height: 24px !important;
+        min-height: 24px !important;
+    }
+
+    &:enabled:hover
+    {
+        border-color: #0078d7 !important;
+        background: #e5f1fb !important;
+    }
+
+    &:focus-visible
+    {
+        outline: 2px solid #0078d7;
+        outline-offset: -2px;
+    }
+
+    &:enabled:active
+    {
+        border-color: #005499 !important;
+        background: #cce4f7 !important;
+    }
+}
+
+#space-devider4 #chat-input-container-send-chat-input
+{
+    flex-basis: 74px;
+    width: 74px;
+}
+
+/* User and channel menus */
+#contextmenus-container .channel-list-context-menu
+{
+    --context-menu-icon-left: 4px;
+    padding: 2px;
+    background: #f2f2f2 !important;
+    border: 1px solid #969696;
+    box-shadow: inset 0 0 0 1px #fff, 2px 3px 4px #0002 !important;
+}
+
+#contextmenus-container .channel-list-context-menu-items
+{
+    background: linear-gradient(to right, #f2f2f2 26px, #d8d8d8 26px 27px, #fff 27px 28px, #f2f2f2 28px);
+
+    & > .context-menu-item
+    {
+        border-radius: 0 !important;
+        min-height: 22px;
+        line-height: 16px;
+        color: #141414;
+        padding-left: 34px !important;
+    }
+
+    & > .context-menu-item:not(.group-assignment-option)
+    {
+        text-transform: capitalize;
+    }
+
+    & > .context-menu-item:not(.context-menu-item-disabled, [aria-disabled="true"]):is(:hover, :focus-visible, [aria-expanded="true"])
+    {
+        border-color: #b7d9f3 !important;
+        background-color: #d7edff !important;
+        box-shadow: none !important;
+    }
+
+    & > .group-assignment-parent
+    {
+        padding-right: 21px !important;
+    }
+
+    & > .group-assignment-parent::after
+    {
+        content: "";
+        right: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 0;
+        height: 0;
+        border: 4px solid transparent;
+        border-right: 0;
+        border-left: 5px solid currentColor;
+    }
+
+    /* Separate the two group actions without splitting the icon column. */
+    & > :not([data-group-scope]) + [data-group-scope]
+    {
+        margin-top: 6px;
+    }
+
+    & > [data-group-scope]:has(+ :not([data-group-scope]))
+    {
+        margin-bottom: 6px;
+    }
+
+    & > :not([data-group-scope]) + [data-group-scope]::before,
+    & > [data-group-scope]:has(+ :not([data-group-scope]))::before
+    {
+        display: block;
+        width: auto;
+        height: 1px;
+        background: #d4d4d4;
+        margin: 0;
+        inset: -4px 4px auto 28px;
+    }
+
+    & > [data-group-scope]:has(+ :not([data-group-scope]))::before
+    {
+        top: auto;
+        bottom: -5px;
+    }
+}
+
+/* Local settings */
+:root #communication-system-head-menu #local-settings-container
+{
+    --set-selected: #cce8ff;
+    --set-selected-text: #111;
+    --set-accent: #0078d7;
+    --set-text: #111;
+    background-color: #efefef !important;
+    border: 1px solid #848484 !important;
+    box-shadow: 0 3px 12px #0003 !important;
+
+    & #menu-bar-container
+    {
+        border-bottom: 1px solid #ccc !important;
+    }
+
+    & #local-settings-title
+    {
+        font: 12px/20px "Segoe UI", sans-serif !important;
+        letter-spacing: 0;
+    }
+
+    & #local-settings-x-button:not(:hover)
+    {
+        background: #fff;
+    }
+
+    & #local-settings-body
+    {
+        margin: 0 0 0 10px;
+    }
+
+    & #local-settings-tabs
+    {
+        background: #fff;
+        padding: 1px;
+        gap: 1px;
+        border: 1px solid #898989;
+        box-shadow: 0 0 0 1px #fff;
+    }
+
+    & .local-settings-tab
+    {
+        min-height: 28px;
+        font: 12px "Segoe UI", sans-serif;
+        border: 1px solid transparent;
+        border-radius: 0;
+        padding: 6px 8px;
+        box-shadow: none;
+        color: #111;
+    }
+
+    & .local-settings-tab[aria-selected="true"]
+    {
+        border-color: #99d1ff;
+        background-color: #cce8ff;
+    }
+
+    & .local-settings-row:hover
+    {
+        background: transparent !important;
+    }
+
+    & .local-settings-chat-scale-row
+    {
+        margin-bottom: 15px;
+    }
+
+    & #local-settings-scroll
+    {
+        scrollbar-width: auto !important;
+        scrollbar-color: #c8c8c8 #f4f4f4;
+        margin-right: 8px;
+    }
+}

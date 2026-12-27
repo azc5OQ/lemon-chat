@@ -429,7 +429,7 @@ function audio_transport__drop_socket()
     const was_ready = g_audio_transport.ready;
     g_audio_transport.socket = null;
     g_audio_transport.ready = false;
-    if (was_ready && typeof member_conversations !== "undefined" && member_conversations.inbox)
+    if (was_ready && typeof member_conversations !== "undefined" && member_conversations.active)
     {
         member_conversations__schedule_refresh();
     }
@@ -778,7 +778,7 @@ function audio_transport__on_ready()
 {
     console.log("datachannelonopen");
     audio__sync_local_mutes(true);
-    if (typeof member_conversations !== "undefined" && member_conversations.inbox)
+    if (typeof member_conversations !== "undefined" && member_conversations.active)
     {
         member_conversations__schedule_refresh();
     }

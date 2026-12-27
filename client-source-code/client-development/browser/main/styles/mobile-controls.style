@@ -7,7 +7,6 @@
 :root:has(> :where(head) > :is(
     #style-theme-default-mobile,
     #style-theme-mobile-2,
-    #style-theme-pocket,
     #style-theme-simple,
     #style-theme-bluebell,
     #style-theme-mono
@@ -700,10 +699,31 @@
 
     & #conversation-voice-sheet
     {
+        & .conversation-voice-buttons
+        {
+            display: flex;
+            gap: 4px;
+        }
+
+        & #conversation-talk
+        {
+            flex: 1 1 auto;
+            padding-inline: 8px;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        & #conversation-talk.voice-live
+        {
+            color: white;
+            background: #117445 padding-box;
+            box-shadow: inset 0 0 0 1px #0f633b;
+        }
+
         & #conversation-talk,
         & #conversation-toggle-voice
         {
-            margin: 8px 0 0;
+            margin: 0;
             touch-action: none;
         }
 
@@ -715,7 +735,7 @@
     }
 
     & #conversation-shortcuts #conversation-compose,
-    & #conversation-actions #conversation-voice,
+    & #conversation-voice-controls #conversation-voice,
     & #space-devider1 .single-channel > .single-channel-join
     {
         border-radius: calc(var(--action-corner) + 2px);
@@ -788,7 +808,7 @@
 
     @media (prefers-reduced-motion: reduce)
     {
-        & :is(#space-devider4, #container-2, #start-page-content, #local-settings-container, #conversation-actions, #member-conversations-tabs)
+        & :is(#space-devider4, #container-2, #start-page-content, #local-settings-container, #conversation-actions, #conversation-voice-controls, #member-conversations-tabs)
           :is(input[type="button"], button)
         {
             transition: none;
@@ -956,39 +976,66 @@
     --action-arrow: var(--action-arrow-dark);
 }
 
-:root:has(#style-theme-pocket:not([media]))
-{
-    --action-face: var(--pocket-lacquer);
-    --action-surface: var(--pocket-leather);
-    --action-line: #b6bec7;
-
-    & body:not(.android-app) #container-2
-    {
-        --connect-field: #f5f6f7;
-        --connect-edge: #ccd2d9;
-    }
-    --action-rim: inset 0 0 0 1px #15181b, inset 0 2px 0 #ffffff66, inset 0 -2px 0 #ffffff21;
-
-    & body:not(.android-app) #container-2[style*="position: fixed"] > #menu-bar-container
-    {
-        background: var(--pocket-lacquer);
-        color: #fff;
-    }
-
-    & #space-devider4 #chat-input-container-send-chat-input
-    {
-        padding: 0 8px;
-        background: var(--pocket-lacquer) padding-box;
-        color: white;
-        font-size: 14px;
-    }
-}
-
 :root[data-theme-color="dark"]:has(#style-theme-mono:not([media]))
 {
     --action-face: linear-gradient(155deg, #bad4ff, #90b4ff 80%);
     --action-ink: #0c1931;
     --action-arrow: var(--action-arrow-dark);
+}
+
+/* Keep the touch area larger than the visible user row. */
+:root:has(:is(#style-theme-default-mobile, #style-theme-mobile-2):not([media])) :is(#channel-list-container, #idle-clients-container) > .connected-client
+{
+    --channel-marks-gutter: 0px;
+    --user-row-inset: 2px;
+    min-height: 32px;
+    isolation: isolate;
+    background: transparent;
+
+    @media (pointer: coarse)
+    {
+        --user-row-inset: 4px;
+        min-height: 38px;
+    }
+
+    &::before
+    {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: var(--user-row-inset) 5px;
+        border-radius: 8px;
+        pointer-events: none;
+        background:
+            linear-gradient(100deg, rgb(var(--user-row-tint) / 7%), transparent 68%),
+            linear-gradient(to bottom, rgb(182 212 239 / 7%), rgb(120 163 212 / 3%));
+        box-shadow: inset 0 1px rgb(232 246 255 / 6%);
+    }
+
+    /* Emphasize the microphone while this user speaks. */
+    &:has(> .client-audio-state-microphone-active)::before
+    {
+        background: linear-gradient(90deg, rgb(65 217 168 / 15%), transparent 120px), rgb(65 217 168 / 7%);
+        box-shadow: inset 0 1px rgb(65 217 168 / 11%);
+    }
+
+    /* Keep channel depth without reserving room for channel icons twice. */
+    & > div:first-child
+    {
+        max-width: min(calc(var(--client-indent, 20px) * 0.6), 20%);
+    }
+
+    & > :is(.connected-client-p, #connected-local-client-input)
+    {
+        font-family: "Segoe UI", "Roboto", system-ui, sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+    }
+
+    & > #connected-local-client-input
+    {
+        font-weight: 600;
+    }
 }
 
 /* the text button stands beside the attachment icons */
@@ -1007,6 +1054,11 @@
     color: var(--action-ink);
     font-size: 14px;
     font-weight: 600;
+}
+
+:root:has(#style-theme-default-mobile:not([media])) #space-devider4 #chat-input-container-send-chat-input
+{
+    margin: 0;
 }
 
 :root:has(:is(#style-theme-mono, #style-theme-simple):not([media])) #space-devider4 #chat-input-container-send-chat-input
@@ -1033,11 +1085,6 @@
 :root:has(#style-theme-bluebell:not([media])) #local-settings-container #local-settings-x-button
 {
     right: 10px;
-}
-
-:root:has(#style-theme-pocket:not([media])) body[data-conversation-tab="me"] #show-hide-log-button
-{
-    text-transform: capitalize;
 }
 
 @keyframes phone-selection

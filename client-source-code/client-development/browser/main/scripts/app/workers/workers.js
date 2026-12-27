@@ -535,10 +535,10 @@ function workers__prepare_picture_upload(data, direct)
 {
     try
     {
-        let sealed;
+        const message_keys = direct ? [] : data.current_channel_keys;
+        let completed = 0;
         if (direct)
         {
-            const message_keys = [];
             for (let index = 0; index < 4; index++)
             {
                 message_keys.push(
@@ -547,17 +547,40 @@ function workers__prepare_picture_upload(data, direct)
                     iv_bytes: Array.from(crypto.getRandomValues(new Uint8Array(16)))
                 });
             }
-            const envelope = keys__seal_direct_content(data.receiver_public_key, message_keys, keys__encrypt_direct_content(message_keys, data.base64_picture_string_to_send));
-            sealed = envelope == null ? null : JSON.stringify(envelope);
         }
-        else
+
+        // count encryption layers, encoding and sealing
+        const steps = message_keys.length + 2;
+
+        function report_progress()
         {
-            sealed = keys__seal_channel_content(data.current_channel_keys, keys__encrypt_with_aes_keys_and_convert_to_base64(data.current_channel_keys, data.base64_picture_string_to_send));
+            completed++;
+            workers__post_to_main(
+            {
+                type: "data_processing_worker__chat_picture_progress",
+                operation_id: data.operation_id,
+                percent: Math.floor(100 * completed / steps)
+            });
         }
-        if (sealed == null)
+
+        const content = direct
+            ? keys__encrypt_direct_content(message_keys, data.base64_picture_string_to_send, undefined, report_progress)
+            : keys__encrypt_with_aes_keys_and_convert_to_base64(message_keys, data.base64_picture_string_to_send, report_progress);
+        if (content == null)
         {
             throw new Error("Picture encryption failed");
         }
+        report_progress();
+
+        const envelope = direct
+            ? keys__seal_direct_content(data.receiver_public_key, message_keys, content)
+            : keys__seal_channel_content(message_keys, content);
+        if (envelope == null)
+        {
+            throw new Error("Picture encryption failed");
+        }
+        const sealed = direct ? JSON.stringify(envelope) : envelope;
+        report_progress();
         workers__post_to_main(
         {
             type: direct ? "data_processing_worker__direct_chat_picture_to_be_uploaded_by_parts" : "data_processing_worker__channel_chat_picture_to_be_uploaded_by_parts",

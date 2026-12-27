@@ -42,13 +42,14 @@ These themes are also available on a computer.
 | Theme | Preview |
 | --- | --- |
 | **Mobile**<br>A dark theme with controls arranged for a touch screen. On a narrow screen the button with the eye in the top row switches between the channel tree and the chat; beside the chat, a narrow column shows the people of your own channel. | ![Mobile theme](images/themes/theme-default-mobile.jpg) |
-| **Mobile 2**<br>The Termix theme arranged for a touch screen. A wide screen shows its channel tree and its chat side by side. A narrow screen shows either the channel tree or the chat with the message box and, in a narrow column at its left, the people of your own channel; the button with the eye in the top row switches between them. The button with the two people at the right end of the top row shows and hides the list of all people as a panel at the right edge; the rest of the page is blurred while the panel is shown. | ![Mobile 2 theme](images/themes/theme-mobile-2.jpg) |
-| **Pocket**<br>A panel of white quilted leather in a dark grey frame, with chrome lines and stitched seams. A bar of four screens at the bottom: Chat, People, Channels and Me. The Channels screen shows the full channel tree; a press on a channel shows a Join button on it. The microphone button is at the right end of the message field. | ![Pocket theme](images/themes/theme-pocket.jpg) |
+| **Mobile 2**<br>On phones, tap the eye to switch between full width chat and the channel tree. On tablets, channels and chat can appear side by side. | ![Mobile 2 theme](images/themes/theme-mobile-2.jpg) |
 | **Simple**<br>One list of rooms and people, with a Join button on each room. Light or dark colours follow the device. | ![Simple theme](images/themes/theme-simple.png) |
 | **Bluebell**<br>A dark blue and purple background with rounded controls. | ![Bluebell theme](images/themes/theme-bluebell.jpg) |
 | **Mono**<br>Open a conversation from the Chats list. To switch between light and dark colors, open **Settings → Appearance** and toggle **Dark mode**. The browser remembers your choice. | ![Mono in light mode](images/themes/theme-mono-light.jpg)<br>![Mono in dark mode](images/themes/theme-mono-dark.jpg) |
 
-Some themes place controls elsewhere or hide them. For example, Pocket hides the administrator password and server settings buttons. To use those controls on a computer, switch to Default. Changing themes does not change your permissions.
+In **Simple** and **Mono**, tap the channel voice bar to see who is there, talk or leave voice. In hands-free mode you can close the panel and keep talking while you browse. The bar shows when your microphone is on.
+
+If a theme hides the administration controls, switch to **Default** on a computer. Changing themes does not change your permissions.
 
 ## 3. Create a theme
 

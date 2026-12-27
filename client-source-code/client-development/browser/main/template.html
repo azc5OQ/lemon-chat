@@ -26,44 +26,42 @@
 /* @@INCLUDE: styles/flags.style @@ */
     </style>
 
-    <!-- default theme style -->
-    <style id="style-theme-default" class="style-theme-html-element">
+    <!-- Select a single stylesheet before the browser renders the page. -->
+    <style id="style-theme-default" class="style-theme-html-element" media="not all">
 /* @@INCLUDE: styles/theme-default.style @@ */
     </style>
 
 
-    <!-- Other themes stay disabled until selected, so they do not flash on screen
-         while the page loads. apply_theme() changes the media attribute. -->
-
     <!-- default mobile theme style -->
-    <style id="style-theme-default-mobile" class="style-theme-html-element" media="(max-width: 1px)">
+    <style id="style-theme-default-mobile" class="style-theme-html-element" media="not all">
 /* @@INCLUDE: styles/theme-default-mobile.style @@ */
 /* @@INCLUDE: styles/settings-phone.style @@ */
     </style>
 
 
     <!-- Hybrid-v1 keeps its base panels, with updated menus and message controls. -->
-    <style id="style-theme-hybrid" class="style-theme-html-element" media="(max-width: 1px)">
+    <style id="style-theme-hybrid" class="style-theme-html-element" media="not all">
 /* @@INCLUDE: styles/theme-hybrid.style @@ */
+/* @@INCLUDE: styles/hybrid-controls.style @@ */
     </style>
 
     <!-- These skins change how Lemon Chat looks while keeping its usual controls. -->
-    <style id="style-theme-hybrid-v2" class="style-theme-html-element" media="(max-width: 1px)">
+    <style id="style-theme-hybrid-v2" class="style-theme-html-element" media="not all">
 /* @@INCLUDE: styles/theme-hybrid-v2.style @@ */
     </style>
 
-    <style id="style-theme-aero" class="style-theme-html-element" media="(max-width: 1px)">
+    <style id="style-theme-aero" class="style-theme-html-element" media="not all">
 /* @@INCLUDE: styles/theme-aero.style @@ */
     </style>
 
-    <style id="style-theme-ozone" class="style-theme-html-element" media="(max-width: 1px)">
+    <style id="style-theme-ozone" class="style-theme-html-element" media="not all">
 /* @@INCLUDE: styles/theme-default.style @@ */
 /* @@INCLUDE: styles/theme-ozone.style @@ */
 /* @@INCLUDE: styles/desktop-controls.style @@ */
     </style>
 
 
-    <style id="style-theme-fumble" class="style-theme-html-element" media="(max-width: 1px)">
+    <style id="style-theme-fumble" class="style-theme-html-element" media="not all">
 /* @@INCLUDE: styles/theme-hybrid.style @@ */
 /* @@INCLUDE: styles/fumble-icons.style @@ */
 /* @@INCLUDE: styles/theme-fumble.style @@ */
@@ -71,32 +69,24 @@
     </style>
 
     <!-- termix theme style (dark theme; opts into the right-pane member list) -->
-    <style id="style-theme-termix" class="style-theme-html-element" media="(max-width: 1px)">
+    <style id="style-theme-termix" class="style-theme-html-element" media="not all">
 /* @@INCLUDE: styles/theme-termix.style @@ */
     </style>
 
 
-    <style id="style-theme-pocket" class="style-theme-html-element" media="(max-width: 1px)">
-/* @@INCLUDE: styles/theme-default.style @@ */
-/* @@INCLUDE: styles/theme-mono.style @@ */
-/* @@INCLUDE: styles/theme-phone.style @@ */
-/* @@INCLUDE: styles/theme-phone-tabs.style @@ */
-/* @@INCLUDE: styles/theme-pocket.style @@ */
-    </style>
-
     <!-- Mobile 2: the Termix theme arranged and sized for the screen of a phone. -->
-    <style id="style-theme-mobile-2" class="style-theme-html-element" media="(max-width: 1px)">
+    <style id="style-theme-mobile-2" class="style-theme-html-element" media="not all">
 /* @@INCLUDE: styles/theme-termix.style @@ */
 /* @@INCLUDE: styles/theme-mobile-2.style @@ */
 /* @@INCLUDE: styles/settings-phone.style @@ */
     </style>
     <!-- bluebell theme style (messenger look; flat channel list, a row of people's pictures from the member list) -->
-    <style id="style-theme-bluebell" class="style-theme-html-element" media="(max-width: 1px)">
+    <style id="style-theme-bluebell" class="style-theme-html-element" media="not all">
 /* @@INCLUDE: styles/theme-bluebell.style @@ */
     </style>
 
 
-    <style id="style-theme-mono" class="style-theme-html-element" data-dark-variant="mono-dark" media="(max-width: 1px)">
+    <style id="style-theme-mono" class="style-theme-html-element" data-dark-variant="mono-dark" media="not all">
 /* @@INCLUDE: styles/theme-default.style @@ */
 /* @@INCLUDE: styles/theme-mono.style @@ */
 /* @@INCLUDE: styles/theme-phone.style @@ */
@@ -107,7 +97,7 @@
     </style>
 
     <!-- Simple theme: Mono's phone layout with a list of all channels, button states in words and message bubbles. -->
-    <style id="style-theme-simple" class="style-theme-html-element" media="(max-width: 1px)">
+    <style id="style-theme-simple" class="style-theme-html-element" media="not all">
 /* @@INCLUDE: styles/theme-default.style @@ */
 /* @@INCLUDE: styles/theme-mono.style @@ */
 /* @@INCLUDE: styles/theme-phone.style @@ */
@@ -132,6 +122,29 @@
 /* @@INCLUDE: styles/android-connection.style @@ */
 /* @@INCLUDE: styles/mobile-controls.style @@ */
     </style>
+
+    <!-- Read the same theme choices during startup and in the toolbar. -->
+    <template id="theme-menu-template">
+        <div id="choose-theme-button-list">
+            <button type="button" id="theme-dark-mode" role="switch" aria-checked="false" hidden>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14.8A9 9 0 0 1 9.2 3.5a9 9 0 1 0 11.3 11.3Z"/></svg>
+                Dark mode
+                <span aria-hidden="true"></span>
+            </button>
+            <button type="button" class="choose-theme-item" data-name="default" data-mobile="false">Default</button>
+            <button type="button" class="choose-theme-item" data-name="hybrid" data-mobile="false">Hybrid-v1</button>
+            <button type="button" class="choose-theme-item" data-name="hybrid-v2" data-mobile="false">Hybrid V2</button>
+            <button type="button" class="choose-theme-item" data-name="aero" data-mobile="false">Aero</button>
+            <button type="button" class="choose-theme-item" data-name="ozone" data-mobile="false">Ozone</button>
+            <button type="button" class="choose-theme-item" data-name="fumble" data-mobile="false" data-previous-names="pith simpleton">Fumble</button>
+            <button type="button" class="choose-theme-item" data-name="termix" data-mobile="false">Termix</button>
+            <button type="button" class="choose-theme-item" data-name="default-mobile" data-mobile="true" title="Designed for mobile">Mobile</button>
+            <button type="button" class="choose-theme-item" data-name="mobile-2" data-mobile="true" title="Designed for mobile">Mobile 2</button>
+            <button type="button" class="choose-theme-item" data-name="simple" data-mobile="true" title="Designed for mobile">Simple</button>
+            <button type="button" class="choose-theme-item" data-name="bluebell" data-mobile="true" title="Designed for mobile">Bluebell</button>
+            <button type="button" class="choose-theme-item" data-name="mono" data-mobile="true" data-previous-names="mono-light mono-dark pocket" title="Designed for mobile">Mono</button>
+        </div>
+    </template>
 
     <script type="text/javascript">
 /* @@INCLUDE: scripts/vendor/aes-js.js @@ */
@@ -167,6 +180,7 @@
 /* @@INCLUDE: scripts/app/chat/chat-history.js @@ */
 /* @@INCLUDE: scripts/app/chat/chat-reactions.js @@ */
 /* @@INCLUDE: scripts/app/chat/chat-replies.js @@ */
+/* @@INCLUDE: scripts/app/chat/chat-color.js @@ */
 /* @@INCLUDE: scripts/app/chat/image-upload.js @@ */
 /* @@INCLUDE: scripts/app/server/groups.js @@ */
 /* @@INCLUDE: scripts/app/server/moderation.js @@ */
@@ -997,6 +1011,8 @@
                 <button type="button" id="conversation-compose" aria-label="New chat" title="New chat"></button>
             </div>
             <button type="button" id="conversation-server">Server settings</button>
+        </div>
+        <div id="conversation-voice-controls" hidden>
             <button type="button" id="conversation-voice" aria-haspopup="dialog" hidden>
                 <strong></strong>
                 <span></span>
@@ -1004,12 +1020,14 @@
             <dialog id="conversation-voice-sheet" aria-labelledby="conversation-voice-heading">
                 <header>
                     <h2 id="conversation-voice-heading"></h2>
+                    <p id="conversation-voice-status" role="status"></p>
                     <button type="button" id="conversation-voice-close" aria-label="Close voice controls" autofocus>&times;</button>
                 </header>
-                <p id="conversation-voice-status" role="status"></p>
                 <div id="conversation-voice-members"></div>
-                <button type="button" id="conversation-talk"></button>
-                <button type="button" id="conversation-toggle-voice">Leave voice</button>
+                <div class="conversation-voice-buttons">
+                    <button type="button" id="conversation-talk"></button>
+                    <button type="button" id="conversation-toggle-voice">Leave voice</button>
+                </div>
             </dialog>
         </div>
         <div id="communication-system-head-menu">
@@ -1040,7 +1058,7 @@
             <input type="button" id="hide-show-flags-button">
             <input type="button" id="sound-effects-button">
             <input type="button" id="local-settings-button" value="local" title="settings stored only on this device, no admin involved">
-            <div id="local-settings-container" style="display: none;" tabindex="-1" role="dialog" aria-labelledby="local-settings-title">
+            <div id="local-settings-container" data-window-panel style="display: none;" tabindex="-1" role="dialog" aria-labelledby="local-settings-title">
                 <div id="menu-bar-container">
                     <p id="local-settings-title">local settings</p>
                     <button type="button" class="close-button" id="local-settings-x-button" aria-label="Close local settings"></button>
@@ -1069,7 +1087,7 @@
                             <div class="local-settings-row local-settings-chat-scale-row">
                                 <label class="local-settings-text" for="local-settings-ui-scale">
                                     <span class="local-settings-label">interface size</span>
-                                    <span class="local-settings-hint">scales the channel list, buttons, menus and windows; messages keep the chat size below</span>
+                                    <span class="local-settings-hint">resize the channel list, buttons, menus and windows. Adjust message size under Chat.</span>
                                 </label>
                                 <div class="local-settings-chat-scale-controls">
                                     <input type="range" id="local-settings-ui-scale" min="60" max="150" step="5" value="100">
@@ -1077,90 +1095,67 @@
                                     <input type="button" id="local-settings-ui-scale-reset" value="Reset" title="Reset interface size to 100%">
                                 </div>
                             </div>
-                            <div class="local-settings-row local-settings-chat-scale-row">
-                                <label class="local-settings-text" for="local-settings-chat-scale">
-                                    <span class="local-settings-label">chat size</span>
-                                    <span class="local-settings-hint">scales messages, pictures and replies; keeps the channel list unchanged</span>
-                                </label>
-                                <div class="local-settings-chat-scale-controls">
-                                    <input type="range" id="local-settings-chat-scale" min="50" max="200" step="5" value="100">
-                                    <output id="local-settings-chat-scale-value" for="local-settings-chat-scale">100%</output>
-                                    <input type="button" id="local-settings-chat-scale-reset" value="Reset" title="Reset chat size to 100%">
-                                </div>
-                            </div>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">show avatars</span>
-                                    <span class="local-settings-hint">shows a picture or initials beside messages in every theme</span>
+                                    <span class="local-settings-label">theme cursor</span>
+                                    <span class="local-settings-hint">use the theme's cursor effects when available</span>
                                 </span>
-                                <input type="checkbox" id="local-settings-show-avatars">
+                                <input type="checkbox" id="local-settings-custom-cursor">
                             </label>
+                            <h3 class="local-settings-subheading">Channel list</h3>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">disable custom fonts in chat messages</span>
-                                </span>
-                                <input type="checkbox" id="local-settings-theme-chat-formatting">
-                            </label>
-                            <label class="local-settings-row">
-                                <span class="local-settings-text">
-                                    <span class="local-settings-label">country flags</span>
-                                    <span class="local-settings-hint">shows the flag of the country each person connects from</span>
-                                </span>
-                                <input type="checkbox" id="local-settings-country-flags">
-                            </label>
-                            <label class="local-settings-row">
-                                <span class="local-settings-text">
-                                    <span class="local-settings-label">hide server group icons in the channel list</span>
-                                    <span class="local-settings-hint">the server groups of a person stay listed in the "view info" window</span>
-                                </span>
-                                <input type="checkbox" id="local-settings-hide-server-group-icons">
-                            </label>
-                            <label class="local-settings-row">
-                                <span class="local-settings-text">
-                                    <span class="local-settings-label">hide channel group icons in the channel list</span>
-                                    <span class="local-settings-hint">hides the icon of the group a person has in their channel</span>
-                                </span>
-                                <input type="checkbox" id="local-settings-hide-channel-group-icons">
-                            </label>
-                            <label class="local-settings-row">
-                                <span class="local-settings-text">
-                                    <span class="local-settings-label">hide channel icons in the channel list</span>
-                                    <span class="local-settings-hint">hides the custom icons of channels, keeping flags and audio/video indicators</span>
-                                </span>
-                                <input type="checkbox" id="local-settings-hide-channel-icons">
-                            </label>
-                            <label class="local-settings-row">
-                                <span class="local-settings-text">
-                                    <span class="local-settings-label">show the number of people in the channel list</span>
-                                    <span class="local-settings-hint">a channel with people in it shows their number and up to three of their pictures</span>
+                                    <span class="local-settings-label">show channel counts</span>
+                                    <span class="local-settings-hint">show how many people are in each channel, excluding idle users and music bots</span>
                                 </span>
                                 <input type="checkbox" id="local-settings-show-channel-people">
                             </label>
                             <label class="local-settings-row local-settings-row-flat-channel-list">
                                 <span class="local-settings-text">
                                     <span class="local-settings-label">flat channel list</span>
-                                    <span class="local-settings-hint">shows every channel at the same depth, without the steps of the channel tree</span>
+                                    <span class="local-settings-hint">align all channels to the left, including subchannels</span>
                                 </span>
                                 <input type="checkbox" id="local-settings-flat-channel-list">
                             </label>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">theme cursor</span>
-                                    <span class="local-settings-hint">lets a theme replace the mouse cursor and draw a glow around it (ozone does); off keeps the system cursor</span>
+                                    <span class="local-settings-label">show country flags</span>
+                                    <span class="local-settings-hint">show the country each person connects from</span>
                                 </span>
-                                <input type="checkbox" id="local-settings-custom-cursor">
+                                <input type="checkbox" id="local-settings-country-flags">
+                            </label>
+                            <label class="local-settings-row">
+                                <span class="local-settings-text">
+                                    <span class="local-settings-label">hide channel icons</span>
+                                    <span class="local-settings-hint">hide custom channel icons without changing other indicators</span>
+                                </span>
+                                <input type="checkbox" id="local-settings-hide-channel-icons">
+                            </label>
+                            <label class="local-settings-row">
+                                <span class="local-settings-text">
+                                    <span class="local-settings-label">hide channel group icons</span>
+                                    <span class="local-settings-hint">hide the icon for each person's group in this channel</span>
+                                </span>
+                                <input type="checkbox" id="local-settings-hide-channel-group-icons">
+                            </label>
+                            <label class="local-settings-row">
+                                <span class="local-settings-text">
+                                    <span class="local-settings-label">hide server group icons</span>
+                                    <span class="local-settings-hint">you can still see someone's server groups in View info</span>
+                                </span>
+                                <input type="checkbox" id="local-settings-hide-server-group-icons">
                             </label>
                             <label class="local-settings-row local-settings-row-member-list">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">people on the side</span>
-                                    <span class="local-settings-hint">moves the people strip from the top to the left edge</span>
+                                    <span class="local-settings-label">show users on the side</span>
+                                    <span class="local-settings-hint">move the user list from the top to the left</span>
                                 </span>
                                 <input type="checkbox" id="local-settings-member-list-vertical">
                             </label>
                             <label class="local-settings-row local-settings-row-member-list">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">only my channel</span>
-                                    <span class="local-settings-hint">hides everyone who is not in the channel you are in</span>
+                                    <span class="local-settings-label">show only users in my channel</span>
+                                    <span class="local-settings-hint">filter the user list to the channel you are in</span>
                                 </span>
                                 <input type="checkbox" id="local-settings-member-list-neighbors">
                             </label>
@@ -1174,16 +1169,30 @@
                         </section>
                         <section class="local-settings-page" id="local-settings-page-chat" role="tabpanel" aria-labelledby="local-settings-tab-chat" tabindex="0" hidden>
                             <h2 class="local-settings-section-title">Chat</h2>
-                            <div class="local-settings-row" data-server-groups data-server-groups-shortcut>
-                                <span class="local-settings-text"><span class="local-settings-label">server groups</span><span class="local-settings-hint">browse the groups on the connected server</span></span>
-                                <button type="button" id="local-settings-open-groups" data-server-groups>View server groups</button>
+                            <label class="local-settings-row">
+                                <span class="local-settings-text">
+                                    <span class="local-settings-label">disable custom fonts in chat messages</span>
+                                    <span class="local-settings-hint">use the theme's font, size and color for all messages on this device</span>
+                                </span>
+                                <input type="checkbox" id="local-settings-theme-chat-formatting">
+                            </label>
+                            <div class="local-settings-row local-settings-chat-scale-row">
+                                <label class="local-settings-text" for="local-settings-chat-scale">
+                                    <span class="local-settings-label">chat size</span>
+                                    <span class="local-settings-hint">resize messages, pictures and replies without changing the channel list</span>
+                                </label>
+                                <div class="local-settings-chat-scale-controls">
+                                    <input type="range" id="local-settings-chat-scale" min="50" max="200" step="5" value="100">
+                                    <output id="local-settings-chat-scale-value" for="local-settings-chat-scale">100%</output>
+                                    <input type="button" id="local-settings-chat-scale-reset" value="Reset" title="Reset chat size to 100%">
+                                </div>
                             </div>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">emoji reactions</span>
-                                    <span class="local-settings-hint">show and send emoji reactions in channel and private chats</span>
+                                    <span class="local-settings-label">show avatars beside messages</span>
+                                    <span class="local-settings-hint">show a picture or initials next to each sender</span>
                                 </span>
-                                <input type="checkbox" id="local-settings-chat-reactions">
+                                <input type="checkbox" id="local-settings-show-avatars">
                             </label>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
@@ -1194,52 +1203,68 @@
                             </label>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">auto-scroll to the end</span>
-                                    <span class="local-settings-hint">a new message scrolls the chat down; off keeps your place while you read older messages</span>
+                                    <span class="local-settings-label">show full quotes on hover</span>
+                                    <span class="local-settings-hint">show the full message if it is still in your chat history</span>
+                                </span>
+                                <input type="checkbox" id="local-settings-chat-reply-hover">
+                            </label>
+                            <label class="local-settings-row">
+                                <span class="local-settings-text">
+                                    <span class="local-settings-label">emoji reactions</span>
+                                    <span class="local-settings-hint">show and send emoji reactions in channel and private chats</span>
+                                </span>
+                                <input type="checkbox" id="local-settings-chat-reactions">
+                            </label>
+                            <h3 class="local-settings-subheading">History and search</h3>
+                            <label class="local-settings-row">
+                                <span class="local-settings-text">
+                                    <span class="local-settings-label">auto-scroll to new messages</span>
+                                    <span class="local-settings-hint">turn this off to keep your place while reading older messages</span>
                                 </span>
                                 <input type="checkbox" id="local-settings-auto-scroll">
                             </label>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">hide public keys in private chats</span>
-                                    <span class="local-settings-hint">a private chat begins without the lines "your public key" and "his public key"</span>
+                                    <span class="local-settings-label">search chat with Ctrl+F</span>
+                                    <span class="local-settings-hint">turn this off to use the browser's Find command</span>
                                 </span>
-                                <input type="checkbox" id="local-settings-hide-public-keys">
+                                <input type="checkbox" id="local-settings-chat-search">
                             </label>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
                                     <span class="local-settings-label">limit messages kept in each chat</span>
-                                    <span class="local-settings-hint">keeps the newest entries in each channel or private chat; older entries are removed from this device's view</span>
+                                    <span class="local-settings-hint">keep the newest messages and remove older ones from this device's view</span>
                                 </span>
                                 <input type="checkbox" id="local-settings-limit-chat-messages">
                             </label>
                             <label class="local-settings-row" id="local-settings-chat-message-limit-row" hidden>
                                 <span class="local-settings-text">
                                     <span class="local-settings-label">messages per chat</span>
-                                    <span class="local-settings-hint">pictures and files count too; increasing this number cannot restore removed entries</span>
+                                    <span class="local-settings-hint">pictures and files count too. Raising the limit cannot restore removed messages.</span>
                                 </span>
                                 <input type="number" id="local-settings-chat-message-limit" value="1000" min="1" step="1" required>
                             </label>
+                            <h3 class="local-settings-subheading">Private messages</h3>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">search chat with Ctrl+F</span>
-                                    <span class="local-settings-hint">off uses the browser's normal Find command</span>
-                                </span>
-                                <input type="checkbox" id="local-settings-chat-search">
-                            </label>
-                            <label class="local-settings-row">
-                                <span class="local-settings-text">
-                                    <span class="local-settings-label">read receipts</span>
-                                    <span class="local-settings-hint">shows an eye on a private message once the other person has read it</span>
+                                    <span class="local-settings-label">show read receipts</span>
+                                    <span class="local-settings-hint">show an eye when someone reads your private message</span>
                                 </span>
                                 <input type="checkbox" id="local-settings-seen-indicator">
                             </label>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">tell others when you read</span>
-                                    <span class="local-settings-hint">sends the eye back, so people can see you have read their private message</span>
+                                    <span class="local-settings-label">send read receipts</span>
+                                    <span class="local-settings-hint">let others see when you read their private messages</span>
                                 </span>
                                 <input type="checkbox" id="local-settings-send-seen">
+                            </label>
+                            <label class="local-settings-row">
+                                <span class="local-settings-text">
+                                    <span class="local-settings-label">hide public keys</span>
+                                    <span class="local-settings-hint">hide both public keys at the start of a private chat</span>
+                                </span>
+                                <input type="checkbox" id="local-settings-hide-public-keys">
                             </label>
                         </section>
                         <section class="local-settings-page" id="local-settings-page-audio" role="tabpanel" aria-labelledby="local-settings-tab-audio" tabindex="0" hidden>
@@ -1260,6 +1285,13 @@
                                     <input type="button" class="local-settings-segment" data-mic-mode="continuous" value="Hands-free">
                                 </div>
                             </div>
+                            <div class="local-settings-row local-settings-row-select" id="local-settings-mic-device-row" style="display: none;">
+                                <span class="local-settings-text">
+                                    <span class="local-settings-label">microphone input</span>
+                                    <span class="local-settings-hint">which microphone the app captures from</span>
+                                </span>
+                                <select id="local-settings-mic-device"></select>
+                            </div>
                             <div class="local-settings-row local-settings-row-select" id="local-settings-ptt-key-row">
                                 <span class="local-settings-text">
                                     <span class="local-settings-label">push-to-talk key</span>
@@ -1274,13 +1306,6 @@
                                 </span>
                                 <input type="checkbox" id="local-settings-ptt-disable-while-typing" checked>
                             </label>
-                            <div class="local-settings-row local-settings-row-select" id="local-settings-mic-device-row" style="display: none;">
-                                <span class="local-settings-text">
-                                    <span class="local-settings-label">microphone input</span>
-                                    <span class="local-settings-hint">which microphone the app captures from</span>
-                                </span>
-                                <select id="local-settings-mic-device"></select>
-                            </div>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
                                     <span class="local-settings-label">hide touch microphone button in all themes</span>
@@ -1296,17 +1321,17 @@
                             </label>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">show MP3 button</span>
-                                    <span class="local-settings-hint">shows the button for streaming an MP3 file from this device</span>
-                                </span>
-                                <input type="checkbox" id="local-settings-show-mp3-button" checked>
-                            </label>
-                            <label class="local-settings-row">
-                                <span class="local-settings-text">
                                     <span class="local-settings-label">sound effects</span>
                                     <span class="local-settings-hint">a short sound when someone joins, leaves or writes</span>
                                 </span>
                                 <input type="checkbox" id="local-settings-sound-effects">
+                            </label>
+                            <label class="local-settings-row">
+                                <span class="local-settings-text">
+                                    <span class="local-settings-label">show MP3 button</span>
+                                    <span class="local-settings-hint">shows the button for streaming an MP3 file from this device</span>
+                                </span>
+                                <input type="checkbox" id="local-settings-show-mp3-button" checked>
                             </label>
                             <div class="local-settings-row local-settings-row-select" id="local-settings-audio-connection-row">
                                 <span class="local-settings-text">
@@ -1333,34 +1358,36 @@
                                 </span>
                                 <input type="number" class="local-settings-image-limit" id="local-settings-image-max-height" min="32" max="4096" step="1" value="480">
                             </label>
+                            <h3 class="local-settings-subheading">Private messages</h3>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">block direct chat pictures</span>
-                                    <span class="local-settings-hint">the server stops a picture that somebody sends you in a private chat before it reaches this device, and tells the sender that you block pictures</span>
+                                    <span class="local-settings-label">block pictures in private messages</span>
+                                    <span class="local-settings-hint">the server stops pictures before delivery and tells the sender</span>
                                     <span class="local-settings-hint local-settings-attachment-preference-state"></span>
                                 </span>
                                 <input type="checkbox" id="local-settings-block-direct-chat-pictures" data-attachment-preference="block_direct_chat_pictures">
                             </label>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">block direct chat files</span>
-                                    <span class="local-settings-hint">the server stops a file that somebody sends you in a private chat before it reaches this device, and tells the sender that you block files</span>
+                                    <span class="local-settings-label">block files in private messages</span>
+                                    <span class="local-settings-hint">the server stops files before delivery and tells the sender</span>
                                     <span class="local-settings-hint local-settings-attachment-preference-state"></span>
                                 </span>
                                 <input type="checkbox" id="local-settings-block-direct-chat-files" data-attachment-preference="block_direct_chat_files">
                             </label>
+                            <h3 class="local-settings-subheading">Channels</h3>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">block channel chat pictures</span>
-                                    <span class="local-settings-hint">the server does not send you the pictures that are sent to your channel; the other people in the channel still get them</span>
+                                    <span class="local-settings-label">block channel pictures</span>
+                                    <span class="local-settings-hint">others in the channel can still receive pictures</span>
                                     <span class="local-settings-hint local-settings-attachment-preference-state"></span>
                                 </span>
                                 <input type="checkbox" id="local-settings-block-channel-chat-pictures" data-attachment-preference="block_channel_chat_pictures">
                             </label>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">block channel chat files</span>
-                                    <span class="local-settings-hint">the server does not send you the files that are sent to your channel; the other people in the channel still get them</span>
+                                    <span class="local-settings-label">block channel files</span>
+                                    <span class="local-settings-hint">others in the channel can still receive files</span>
                                     <span class="local-settings-hint local-settings-attachment-preference-state"></span>
                                 </span>
                                 <input type="checkbox" id="local-settings-block-channel-chat-files" data-attachment-preference="block_channel_chat_files">
@@ -1391,11 +1418,10 @@
                         </section>
                         <section class="local-settings-page" id="local-settings-page-advanced" role="tabpanel" aria-labelledby="local-settings-tab-advanced" tabindex="0" hidden>
                             <h2 class="local-settings-section-title">Advanced</h2>
-                            <button type="button" class="button-1" id="local-settings-server" hidden>Server settings</button>
                             <label class="local-settings-row">
                                 <span class="local-settings-text">
-                                    <span class="local-settings-label">app log button</span>
-                                    <span class="local-settings-hint">adds a toolbar button that opens the connection log</span>
+                                    <span class="local-settings-label">show the client log button</span>
+                                    <span class="local-settings-hint">open the connection log from the toolbar</span>
                                 </span>
                                 <input type="checkbox" id="local-settings-show-log">
                             </label>
@@ -1406,32 +1432,17 @@
                                 </span>
                                 <input type="checkbox" id="local-settings-file-logging">
                             </label>
+                            <button type="button" class="button-1" id="local-settings-server" hidden>Server settings</button>
+                            <div class="local-settings-row" data-server-groups data-server-groups-shortcut>
+                                <span class="local-settings-text"><span class="local-settings-label">server groups</span><span class="local-settings-hint">browse the groups on the connected server</span></span>
+                                <button type="button" id="local-settings-open-groups" data-server-groups>View server groups</button>
+                            </div>
                         </section>
                     </div>
                 </div>
                 <input type="button" id="local-settings-close-button" value="Close">
             </div>
             <input type="button" id="choose-theme-button" value="theme">
-            <div id="choose-theme-button-list">
-                <button type="button" id="theme-dark-mode" role="switch" aria-checked="false" hidden>
-                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14.8A9 9 0 0 1 9.2 3.5a9 9 0 1 0 11.3 11.3Z"/></svg>
-                    Dark mode
-                    <span aria-hidden="true"></span>
-                </button>
-                <button type="button" class="choose-theme-item" data-name="default" data-mobile="false">Default</button>
-                <button type="button" class="choose-theme-item" data-name="hybrid" data-mobile="false">Hybrid-v1</button>
-                <button type="button" class="choose-theme-item" data-name="hybrid-v2" data-mobile="false">Hybrid V2</button>
-                <button type="button" class="choose-theme-item" data-name="aero" data-mobile="false">Aero</button>
-                <button type="button" class="choose-theme-item" data-name="ozone" data-mobile="false">Ozone</button>
-                <button type="button" class="choose-theme-item" data-name="fumble" data-mobile="false" data-previous-names="pith simpleton">Fumble</button>
-                <button type="button" class="choose-theme-item" data-name="termix" data-mobile="false">Termix</button>
-                <button type="button" class="choose-theme-item" data-name="default-mobile" data-mobile="true" title="Designed for mobile">Mobile</button>
-                <button type="button" class="choose-theme-item" data-name="mobile-2" data-mobile="true" title="Designed for mobile">Mobile 2</button>
-                <button type="button" class="choose-theme-item" data-name="pocket" data-mobile="true" title="Designed for mobile">Pocket</button>
-                <button type="button" class="choose-theme-item" data-name="simple" data-mobile="true" title="Designed for mobile">Simple</button>
-                <button type="button" class="choose-theme-item" data-name="bluebell" data-mobile="true" title="Designed for mobile">Bluebell</button>
-                <button type="button" class="choose-theme-item" data-name="mono" data-mobile="true" data-previous-names="mono-light mono-dark" title="Designed for mobile">Mono</button>
-            </div>
             <input type="button" id="layout-edit-button" value="layout" title="re-arrange the panels; click again to lock them in place">
             <input type="button" id="enter-server-settings" title="Server settings" aria-label="Server settings">
         </div>
@@ -1445,9 +1456,30 @@
         </div>
         <!-- shown while the connect page is held back, so the wait is a spinner, not a blank screen -->
         <style>
-            /* visible by default: the spinner IS the first page, until connected or revealed.
-               the theme's body color is painted onto it at show time (js), making it opaque */
-            #connect-holdback-loader { display: flex; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 50; flex-direction: column; align-items: center; justify-content: center; }
+            /* Keep the toolbar available while connecting. */
+            #body-container:has(> #connect-holdback-loader:not([hidden])) > :is(#communication-system-head-menu, #desktop-menu-bar),
+            body.is-start-page-shown #body-container > :is(#communication-system-head-menu, #desktop-menu-bar)
+            {
+                z-index: 51 !important;
+            }
+
+            /* The address fields can set their own visibility during startup. */
+            #connect-holdback-loader:not([hidden]) ~ #verification-system,
+            #connect-holdback-loader:not([hidden]) ~ #verification-system *
+            {
+                visibility: hidden !important;
+            }
+
+            #connect-holdback-loader:not([hidden])
+            {
+                display: flex;
+                position: fixed;
+                inset: 0;
+                z-index: 50;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            }
             #connect-holdback-spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(128,128,128,0.28); border-top-color: rgba(128,128,128,0.85); animation: connect-holdback-spin 0.9s linear infinite; }
             @keyframes connect-holdback-spin { to { transform: rotate(360deg); } }
             /* a running attempt fades the connect button - still there, just disabled;
@@ -1622,16 +1654,14 @@
                 <div style="height: 10px;">
                 </div>
                 <div id="space-device4-1"></div>
+                <aside id="chat-reply-preview" hidden>
+                    <strong id="chat-reply-author"></strong>
+                    <span id="chat-reply-text"></span>
+                    <button type="button" id="chat-reply-cancel" aria-label="Cancel reply">&times;</button>
+                </aside>
                 <div id="chat-input-file-input-container">
-                    <div id="chat-reply-preview" hidden>
-                        <strong id="chat-reply-author"></strong>
-                        <span id="chat-reply-text"></span>
-                        <button type="button" id="chat-reply-cancel" aria-label="Cancel reply">&times;</button>
-                    </div>
-                    <label id="color-picker-selector-div">
-                        <input id="color-picker-input" type="color" style="display: none"/>
-                    </label>
-                    <input type="range" id="chat-input-font-size-range" min="12" max="30">
+                    <button id="color-picker-selector-div" type="button" popovertarget="chat-color-menu" title="Text color" aria-label="Text color"></button>
+                    <input type="range" id="chat-input-font-size-range" min="12" max="30" aria-label="Text size">
                     <textarea spellcheck="false" id="chat-input-container-text-input" maxlength="900" placeholder="write a message ..."></textarea>
                     <!-- Pending attachments sit inside the composer; the layout reserves space for
                          the preview so it does not cover the message field or its placeholder. -->
@@ -1745,6 +1775,19 @@
                 <label id="video-stream-sound-volume-label" title="the volume of the stream's sound" style="display: none;">Volume <input type="range" id="video-stream-sound-volume" min="0" max="100" value="100"></label>
                 <label id="video-stream-monitor-label" title="play the sound of the file here as well" style="display: none;"><input type="checkbox" id="video-stream-monitor-checkbox"> Hear my stream</label>
                 <button type="button" class="button-1" id="video-stream-viewer-count" aria-expanded="false" aria-controls="video-stream-watchers" hidden></button>
+            </div>
+        </div>
+        <div id="chat-color-menu" popover="auto" role="dialog" aria-labelledby="chat-color-title">
+            <header id="chat-color-header">
+                <h2 id="chat-color-title" class="dialog-title">Text color</h2>
+            </header>
+            <div id="chat-color-body">
+                <div id="chat-color-area" aria-hidden="true"></div>
+                <input id="chat-color-hue" type="range" min="0" max="359" value="220" aria-label="Hue">
+                <div id="chat-color-custom">
+                    <input id="color-picker-input" type="text" aria-label="Hex color" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#RRGGBB">
+                    <button type="button" id="chat-color-apply" popovertarget="chat-color-menu" popovertargetaction="hide">Apply</button>
+                </div>
             </div>
         </div>
         <div id="contextmenus-container">

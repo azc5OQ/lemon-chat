@@ -4,8 +4,7 @@
 #   ./build-linux.sh          normal Linux build
 #   ./build-linux.sh --wsl    building inside WSL on /mnt/c with a modern
 #                                    toolchain (GCC 15 / CMake 4)
-# Browser output prompts for minified/unminified; LEMON_CLIENT_BUILD_MODE skips that prompt.
-# Example: LEMON_CLIENT_BUILD_MODE=minified ./build-linux.sh (or unminified).
+# Set LEMON_CLIENT_BUILD_MODE to minified, unminified or existing to select the page in advance.
 #
 set -eu
 
@@ -27,6 +26,105 @@ warning ()
     printf '\n %s>>> %s %s %s\n' "$LCYAN" "$LRED" "$*" "$NC"
 }
 
+ask_server_build()
+{
+    while true
+    do
+        printf '%s (y/n) [%s]: ' "$1" "$2"
+        if ! IFS= read -r reply
+        then
+            printf '\n'
+            reply=$2
+        fi
+        case "${reply:-$2}" in
+            y|Y|[Yy][Ee][Ss]) return 0 ;;
+            n|N|[Nn][Oo]) return 1 ;;
+        esac
+    done
+}
+
+select_server_page()
+{
+    CLIENT_PAGE="$PROJECT_DIR/buildresult/browser/client.html"
+    EXISTING_PAGE="$CLIENT_PAGE"
+    if [ ! -f "$EXISTING_PAGE" ]
+    then
+        EXISTING_PAGE="$PROJECT_DIR/client-source-code/client.html"
+    fi
+
+    CLIENT_MODE=${LEMON_CLIENT_BUILD_MODE:-}
+    ALLOW_EXISTING=n
+    case "$CLIENT_MODE" in
+        existing|minified|unminified|'') ;;
+        *)
+            warning "Set LEMON_CLIENT_BUILD_MODE to minified, unminified or existing."
+            return 1
+            ;;
+    esac
+
+    # An unattended build needs a mode because Node cannot ask about minification.
+    if [ -z "$CLIENT_MODE" ] && [ ! -t 0 ] && [ -f "$EXISTING_PAGE" ]
+    then
+        CLIENT_MODE=existing
+    fi
+
+    if [ "$CLIENT_MODE" != existing ] && ! command -v node >/dev/null 2>&1
+    then
+        warning "Node.js is unavailable. The browser client cannot be rebuilt."
+        if [ -f "$EXISTING_PAGE" ] && ! ask_server_build "Use $EXISTING_PAGE without rebuilding?" n
+        then
+            warning "No page selected. Install Node.js or allow the existing client.html."
+            return 1
+        fi
+        CLIENT_MODE=existing
+    elif [ -z "$CLIENT_MODE" ] && [ -f "$EXISTING_PAGE" ]
+    then
+        message "Existing page: $EXISTING_PAGE"
+        if ! ask_server_build "Rebuild client.html?" y
+        then
+            CLIENT_MODE=existing
+        fi
+    fi
+
+    if [ "$CLIENT_MODE" = existing ]
+    then
+        if [ ! -f "$EXISTING_PAGE" ]
+        then
+            warning "No client.html found in buildresult/browser or client-source-code. Build the browser client first."
+            return 1
+        fi
+        CLIENT_PAGE="$EXISTING_PAGE"
+        message "Skipping the browser build. The server will use $CLIENT_PAGE"
+    elif [ -f "$EXISTING_PAGE" ] && ask_server_build "Use the existing client.html if the rebuild fails?" n
+    then
+        ALLOW_EXISTING=y
+    fi
+}
+
+build_server_page()
+{
+    if [ "$CLIENT_MODE" != existing ]
+    then
+        message "Building the browser client (client.html)"
+        if ! node "$PROJECT_DIR/client-source-code/client-development/browser/build.cjs" --no-download-tools --no-server-copy
+        then
+            if [ "$ALLOW_EXISTING" != y ]
+            then
+                warning "Browser build failed. Use LEMON_CLIENT_BUILD_MODE=existing to package an existing page."
+                return 1
+            fi
+            CLIENT_PAGE="$EXISTING_PAGE"
+            warning "Browser build failed. Using the approved page $CLIENT_PAGE"
+        fi
+    fi
+
+    if [ ! -f "$CLIENT_PAGE" ]
+    then
+        warning "The selected page $CLIENT_PAGE is missing. Packaging stopped."
+        return 1
+    fi
+}
+
 ROOT_DIRECTORY="$(cd "$(dirname "$0")" && pwd)"
 THIRD_PARTY_DIRECTORY="$ROOT_DIRECTORY/third-party"
 PROJECT_DIR="$(cd "$ROOT_DIRECTORY/../.." && pwd)"
@@ -35,8 +133,6 @@ WORK="$PROJECT_DIR/buildresult/intermediate/server/$TARGET_NAME"
 DEPS="$WORK/dependencies"
 LINK_DIR="$WORK/libraries"
 OUTPUT_DIR="$PROJECT_DIR/buildresult/server/$TARGET_NAME"
-CLIENT_PAGE="$PROJECT_DIR/buildresult/browser/client.html"
-
 
 # =============================================================================
 # SETUP | Compiler and build options
@@ -100,19 +196,12 @@ cmake "-DLEMON_SERVER_BUILD=$ROOT_DIRECTORY/build-linux.sh" -DLEMON_BUILD_STUNNE
 
 message "Server package: $OUTPUT_DIR"
 message "Build files: $WORK"
-printf 'Clean previous build files for %s? (y/n) [n]: ' "$TARGET_NAME"
-answer=''
-if [ -t 0 ]
+answer=n
+if ask_server_build "Clean previous build files for $TARGET_NAME?" n
 then
-    # one key without Enter
-    terminal_settings=$(stty -g)
-    stty -icanon min 1 time 0
-    answer=$(dd bs=1 count=1 2>/dev/null)
-    stty "$terminal_settings"
-else
-    read -r answer || :
+    answer=y
 fi
-echo    # (optional) move to a new line
+select_server_page
 cmake "-DTARGET_NAME=$TARGET_NAME" "-DCLEAN_BUILD=$answer" -DBUILD_STUNNEL=ON \
     -P "$PROJECT_DIR/tools/prepare_server_build.cmake"
 
@@ -288,22 +377,10 @@ cmake --build . -j"$JOBS"  --target opus
 cp -v "$DEPS/libopus-1.6.1/libopus.a" "$LINK_DIR/libopus.a"
 
 # =============================================================================
-# CLIENT | Generate the browser page
+# CLIENT | Prepare the selected browser page
 # =============================================================================
 
-# Build a fresh browser page when Node is available.
-if command -v node >/dev/null 2>&1
-then
-    message "building the browser client (client.html)"
-    if ! node "$ROOT_DIRECTORY/../../client-source-code/client-development/browser/build.cjs" --no-download-tools --no-server-copy
-    then
-        warning "browser client build failed; continuing the server build"
-        warning "The existing browser page will be packaged if available; it may be outdated"
-    fi
-else
-    warning "Node.js not found; skipping browser client rebuild and continuing the server build"
-    warning "The existing browser page will be packaged if available; it may be outdated"
-fi
+build_server_page
 
 # =============================================================================
 # SERVER | Build chat-server
@@ -331,17 +408,7 @@ cp -v "$ROOT_DIRECTORY/templates/unix_start_template" "$OUTPUT_DIR/start_server.
 chmod +x "$OUTPUT_DIR/start_server.sh"
 cp -v "$THIRD_PARTY_DIRECTORY/libmaxminddb-1.12.2/dbip-country-lite-2025-06.mmdb" "$OUTPUT_DIR/"
 
-# Package the rebuilt page, or the existing page if the client rebuild was skipped or failed.
-if [ ! -f "$CLIENT_PAGE" ]
-then
-    CLIENT_PAGE="$PROJECT_DIR/client-source-code/client.html"
-fi
-if [ -f "$CLIENT_PAGE" ]
-then
-    cp -v "$CLIENT_PAGE" "$OUTPUT_DIR/"
-else
-    warning "client.html not found - the bundled http server will have no page to serve"
-fi
+cp -v "$CLIENT_PAGE" "$OUTPUT_DIR/client.html"
 
 # =============================================================================
 # TLS FRONT-END | Build and collect stunnel

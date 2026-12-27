@@ -69,10 +69,10 @@ These are the JavaScript rules.
 
 ## Own style while working
 
-Programmers may format the code in their own style while they work. For C, C++ and Java, change `tools/.clang-format`
-and run `tools\format-codebase.bat` or `sh tools/format-codebase.sh`, which ask which part of the repository to format.
-The format before commit then restores the project style of the changed files. `format-codebase` formats C, C++ and
-Java only.
+Run `tools\format-codebase.bat` or `sh tools/format-codebase.sh` to use your own rules in `tools/.clang-format`.
+Server, client and all format C and C++. Choose **Format Java only** to include just the Java files.
+If you accidentally reformatted Java, [preview which files can be restored](../tools/clang-format.md#undo-accidental-java-formatting).
+Before committing, `format-before-commit` still applies the project rules to changed files, including Java.
 
 Editors that format on save look for `.clang-format` in the folder of a file and in the folders above it, which do
 not include `tools`. Point the clang-format setting of the editor to `tools/.clang-format` to use the own rules there.

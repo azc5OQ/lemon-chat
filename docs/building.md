@@ -43,7 +43,11 @@ Stop the server before replacing its executable. A clean server build clears onl
 
 If you already run an older server from `buildresult`, stop it and copy your `server_settings.json`, `music-bots-*.bin` and any relative certificate files into the new server folder before starting it. Keep these private files out of packages you share.
 
-When Node.js is available, the server build tries to rebuild the browser page. If that fails, the fallback is `buildresult/browser/client.html` followed by the bundled `client-source-code/client.html`. Windows asks before using an existing page.
+On Windows, Linux and macOS, answer **No** to **Rebuild client.html?** to keep the existing page and continue building the server. The script looks for `buildresult/browser/client.html` first, then `client-source-code/client.html`. It shows which file it will use.
+
+If you choose to rebuild, the script asks separately whether it may use the existing page if the rebuild fails. Without Node.js, it asks whether to use the existing page directly.
+
+Set `LEMON_CLIENT_BUILD_MODE=existing` to skip rebuilding. On Linux and macOS, unattended builds reuse an existing page by default. Set `LEMON_CLIENT_BUILD_MODE=minified` or `LEMON_CLIENT_BUILD_MODE=unminified` to request a fresh page.
 
 ### Opus and CPU optimizations
 
@@ -151,7 +155,7 @@ The Windows server and desktop build for x86-64 with the supplied w64devkit setu
 
 ## Source formatting
 
-Before every commit, run `tools\format-before-commit.bat` on Windows or `sh tools/format-before-commit.sh` on Linux and macOS. It formats the changed C, C++, Java and JavaScript files with the project rules in `tools/before-commit.clang-format` (clang-format 23.1.5) and `tools/before-commit.jsbeautifyrc` (js-beautify 2.0.3), which it offers to download. [Committing](committing.md) describes the steps. `tools\format-codebase.bat` and `sh tools/format-codebase.sh` format `server-source-code`, `client-source-code` or both with the own rules in `tools/.clang-format`. Both skip folders named `third-party`, other bundled libraries, build directories and directory links. The [project README](../README.md#code-formatting) lists the rules and describes the workflow.
+Before every commit, run `tools\format-before-commit.bat` on Windows or `sh tools/format-before-commit.sh` on Linux and macOS. It formats the changed C, C++, Java and JavaScript files with the project rules in `tools/before-commit.clang-format` (clang-format 23.1.5) and `tools/before-commit.jsbeautifyrc` (js-beautify 2.0.3), which it offers to download. [Committing](committing.md) describes the steps. `tools\format-codebase.bat` and `sh tools/format-codebase.sh` format C and C++ in the server, client or both using `tools/.clang-format`. [Java formatting and undo](../tools/clang-format.md#undo-accidental-java-formatting) have separate options. Both scripts skip bundled libraries except the modified server copy of Theldus WebSocket. They also skip build directories and directory links. The [project README](../README.md#code-formatting) lists the rules and describes the workflow.
 
 Formatting changes source files in place. To check formatting without changing files, add `--check` after the script name. The scripts stop and return an error if formatting or checking fails. Formatting is separate from building and is not required for a build.
 

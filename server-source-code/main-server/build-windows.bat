@@ -9,8 +9,7 @@ if "%~1"=="--build-steps" if "%LEMON_BUILD_CONFIRMED%"=="1" goto build_steps
 :: The bootstrap offers to download missing tools. Git for Windows is needed
 :: for the optional stunnel build; its Bash and Perl are selected explicitly.
 :: Stop the server before copying a new EXE or DLL into buildresult.
-:: Browser output prompts for minified/unminified. Set LEMON_CLIENT_BUILD_MODE to skip that prompt.
-:: Example: set "LEMON_CLIENT_BUILD_MODE=minified" (or unminified).
+:: Set LEMON_CLIENT_BUILD_MODE to minified, unminified or existing to select the page in advance.
 
 :: =============================================================================
 :: SETUP | Paths and build options
@@ -298,27 +297,37 @@ set "BUILD_OUTPUT=verbose"
 if /i "%SHOW_FILES%"=="n" set "BUILD_OUTPUT=compact"
 
 :: Resolve the client choice before starting any compilation.
-set "CAN_BUILD_CLIENT="
 set "ALLOW_EXISTING=n"
+if /i "%LEMON_CLIENT_BUILD_MODE%"=="existing" goto reuse_client
 where node >nul 2>nul
 if errorlevel 1 goto no_node
-set "CAN_BUILD_CLIENT=y"
-if /i "%LEMON_CLIENT_BUILD_MODE%"=="unminified" goto client_options_done
-if defined LEMON_CLIENT_BUILD_MODE if /i not "%LEMON_CLIENT_BUILD_MODE%"=="minified" (
-    echo ERROR: Set LEMON_CLIENT_BUILD_MODE to minified or unminified.
-    exit /b 1
+if /i "%LEMON_CLIENT_BUILD_MODE%"=="unminified" goto client_fallback
+if /i "%LEMON_CLIENT_BUILD_MODE%"=="minified" goto check_minifier
+if defined LEMON_CLIENT_BUILD_MODE (
+    echo ERROR: Set LEMON_CLIENT_BUILD_MODE to minified, unminified or existing.
+    goto client_setup_failed
 )
+
+if not exist "%EXISTING_PAGE%" goto check_minifier
+echo Existing page: "%EXISTING_PAGE%"
+:choose_rebuild
+set "REBUILD_CLIENT=y"
+set /p "REBUILD_CLIENT=Rebuild client.html? (y/n) [y]: "
+if /i "%REBUILD_CLIENT%"=="n" goto reuse_client
+if /i not "%REBUILD_CLIENT%"=="y" goto choose_rebuild
+
+:check_minifier
 node "%CLIENT_SCRIPT%" --check-minifier >nul 2>nul
 if errorlevel 1 (
     if defined LEMON_CLIENT_BUILD_MODE (
         echo ERROR: Minification was requested but Terser is unavailable.
-        exit /b 1
+        goto client_setup_failed
     )
     echo Browser client: unminified. Minification is disabled because Terser is unavailable.
     set "LEMON_CLIENT_BUILD_MODE=unminified"
-    goto client_options_done
+    goto client_fallback
 )
-if defined LEMON_CLIENT_BUILD_MODE goto client_options_done
+if defined LEMON_CLIENT_BUILD_MODE goto client_fallback
 echo 1. Minified browser client
 echo 2. Unminified browser client
 :choose_client
@@ -327,16 +336,34 @@ set /p CLIENT_CHOICE= "Choose [1/2] [1]: "
 if "%CLIENT_CHOICE%"=="1" set "LEMON_CLIENT_BUILD_MODE=minified"
 if "%CLIENT_CHOICE%"=="2" set "LEMON_CLIENT_BUILD_MODE=unminified"
 if not defined LEMON_CLIENT_BUILD_MODE goto choose_client
+
+:client_fallback
+if exist "%EXISTING_PAGE%" set /p "ALLOW_EXISTING=Use the existing client.html if the rebuild fails? (y/n) [n]: "
 goto client_options_done
 
 :no_node
 echo WARNING: Node.js is unavailable. The browser client cannot be rebuilt.
-:client_options_done
-if exist "%EXISTING_PAGE%" set /p ALLOW_EXISTING= "Allow the existing client.html if the browser build fails? (y/n) [n]: "
-if not defined CAN_BUILD_CLIENT if /i not "%ALLOW_EXISTING%"=="y" (
-    echo No browser client selected. Install Node.js or approve the existing page.
-    exit /b 1
+if not exist "%EXISTING_PAGE%" goto missing_client
+echo Existing page: "%EXISTING_PAGE%"
+set /p "ALLOW_EXISTING=Use this client.html without rebuilding? (y/n) [n]: "
+if /i not "%ALLOW_EXISTING%"=="y" (
+    echo ERROR: No page selected. Install Node.js or allow the existing client.html.
+    goto client_setup_failed
 )
+
+:reuse_client
+if not exist "%EXISTING_PAGE%" goto missing_client
+set "LEMON_CLIENT_BUILD_MODE=existing"
+echo Skipping the browser build. The server will use "%EXISTING_PAGE%".
+goto client_options_done
+
+:missing_client
+echo ERROR: No client.html found in buildresult\browser or client-source-code. Build the browser client first.
+:client_setup_failed
+pause
+exit /b 1
+
+:client_options_done
 set "STAGES=10"
 if /i "%BUILD_STUNNEL%"=="y" set "STAGES=11"
 set "buildok="
@@ -458,22 +485,24 @@ cmake --build "%SERVER_BUILD_DIRECTORY%" -j%BUILD_JOBS%
 if errorlevel 1 exit /b 1
 
 echo ==^> [9/%STAGES%] Browser client
-if not defined CAN_BUILD_CLIENT goto existing_client
+if /i "%LEMON_CLIENT_BUILD_MODE%"=="existing" goto existing_client
 node "%CLIENT_SCRIPT%" --no-download-tools --no-server-copy
 if not errorlevel 1 goto client_ready
 
-:existing_client
 if /i not "%ALLOW_EXISTING%"=="y" (
     echo ERROR: No fresh browser client. Packaging stopped because the existing page was not approved.
     exit /b 1
 )
+echo WARNING: The browser build failed. Using the approved existing page.
+set "LEMON_CLIENT_BUILD_MODE=existing"
+
+:existing_client
 set "CLIENT_PAGE=%EXISTING_PAGE%"
 if not exist "%CLIENT_PAGE%" (
-    echo ERROR: The approved client.html is missing. Packaging stopped.
+    echo ERROR: The selected page "%CLIENT_PAGE%" is missing. Packaging stopped.
     exit /b 1
 )
-echo WARNING: Using the existing client.html. It may be out of date.
-set "LEMON_CLIENT_BUILD_MODE=existing page"
+echo     Browser page: "%CLIENT_PAGE%"
 
 :client_ready
 if /i not "%BUILD_STUNNEL%"=="y" goto package

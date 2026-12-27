@@ -3,6 +3,8 @@
     /* The login code (dispatch.js) reads this value: with 1, a login on a touch screen opens the chat with the
        people of the current channel beside it, not the channel tree alone. */
     --chat-shown-after-login: 1;
+    --panel-layout: channels-chat;
+    --channel-panel-min-width: clamp(180px, 22%, 320px);
     --chat-picture-deleted-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDI0IDI0Ij48ZyBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMuNSIgeT0iMy41IiB3aWR0aD0iMTciIGhlaWdodD0iMTciIHJ4PSIyIiBmaWxsPSIjMTYzMzNjIiBzdHJva2U9IiNhNmNiZDUiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGNpcmNsZSBjeD0iOCIgY3k9IjgiIHI9IjEuNCIgZmlsbD0iI2E2Y2JkNSIvPjxwYXRoIGQ9Im00IDE3IDUtNSA0IDQgMy0zIDQgNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTZjYmQ1IiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIGQ9Im0zIDMgMTggMTgiIHN0cm9rZT0iI2M3ZGRlMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9nPjwvc3ZnPg==");
     --chat-tab-close-color: #b7d3da;
     --chat-tab-close-hover-color: #ffffff;
@@ -247,13 +249,6 @@ a-toast:hover {
     background-image: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+PCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj48c3ZnIHdpZHRoPSIxODJweCIgaGVpZ2h0PSIxNjBweCIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4bWw6c3BhY2U9InByZXNlcnZlIiB4bWxuczpzZXJpZj0iaHR0cDovL3d3dy5zZXJpZi5jb20vIiBzdHlsZT0iZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS1taXRlcmxpbWl0OjI7Ij48ZyB0cmFuc2Zvcm09Im1hdHJpeCgwLjI0LDAsMCwwLjI0LC01MTguMDg4MjEyLC01NDIuNDU0NDM4KSI+PGc+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsMSwyMTIwLjkxNDAwNCwyMTUwLjU1MzYwNSkiPjxwYXRoIGQ9Ik00NDIsMTM0QzQ0MywxMzUgNDQzLDEzNSA0NDksMTQwQzQ1NCwxNDYgNDUzLDE0NiA0NTksMTUyQzQ3MywxNjYgNDcyLDE3MyA0NzUsMTgyQzQ3NiwxODggNDg1LDIyMyA0NjgsMjU4QzQ2NSwyNjMgNDQ2LDMwMiA0MTcsMzE3QzQxMSwzMjAgMzcwLDMxOCAzNDAsMzMyQzI5NywzNTQgMzAxLDM2MCAyNjIsMzg5QzI1NiwzOTMgMjU1LDM5MyAyNDcsMzg2QzI0MSwzNzkgMjEzLDM2OCAyMDcsMzY4QzIwMSwzNjcgMjAyLDM2OCAxOTUsMzY5QzE0MCwzNzUgMTU2LDQ4NiAyMDEsNDkyQzIyNSw0OTUgMjIyLDUwNiAyMjEsNTQ1QzIyMSw1NDggMjIwLDU0NyAyMjAsNTUwQzIxOSw1NzUgMjE3LDU3NCAyMTYsNTk5QzIxNiw2MDEgMjE1LDYwMiAyMTUsNjA1QzIxMiw2NzkgMjI3LDcxNCAyNTAsNzQ5QzI1Nyw3NTkgMjM5LDc1OCAyMzYsNzU3QzIyNyw3NTMgMTkzLDc1OCAxNDEsNzQwQzEzMiw3MzcgMTMyLDczNiAxMjQsNzMzQzg1LDcyMCA2MSw2ODUgNTcsNjc3QzQyLDY0NiA0Niw2MjcgNDUsNjIzQzQxLDYxMSA0NCw2MDcgNDMsNjAyQzM5LDU5MSA0MSw1MzcgMzgsNTI1QzM4LDUyNSAzOCw0NzkgMzgsNDc5QzQzLDQ1NiAzNyw0MjkgNDAsNDI0QzQ1LDQxNCAzMCwyNTYgMTQ5LDE2MkMxNTMsMTU5IDE5MSwxMzYgMTk5LDEzNEMyMDMsMTMyIDI0NiwxMTggMjQ5LDExOEMyNjgsMTE3IDI2NywxMTMgMjg5LDExM0MyOTEsMTEzIDI5MCwxMTEgMjkyLDExMUMzMTEsMTA5IDM3MSwxMDkgMzc1LDExMUMzODEsMTE0IDM4NSwxMTIgMzg3LDExM0MzOTQsMTE3IDM5NSwxMTUgMzk1LDExNUM0MDIsMTE4IDQwMiwxMTYgNDAyLDExN0M0MTEsMTIxIDQzOCwxMjQgNDQyLDEzNFoiIHN0eWxlPSJmaWxsOndoaXRlOyIvPjwvZz48ZyB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwxLDIxMjAuOTE0MDA0LDIxNTAuNTUzNjA1KSI+PHBhdGggZD0iTTQ0NSwxMzJDNDQ3LDEzMCA0NDcsMTI5IDQ0OSwxMzFDNDU0LDEzMyA0NTUsMTMxIDQ1OCwxMzJDNDY4LDEzNyA1ODIsMTU0IDU4MiwyNjNDNTgyLDI2NSA1ODAsMjY1IDU4MCwyNjdDNTc5LDMyMSA1NTQsMzIxIDU0NywzMDVDNTQyLDI5NiA1NTgsMjYxIDU0NywyMjhDNTM2LDE5NiA0OTksMTc1IDUwOCwxODRDNTE2LDE5MyA1MTUsMTk0IDUyMiwyMDRDNTM2LDIyNSA1NDIsMjYxIDU0MiwyNjNDNTQyLDI4OSA1NDEsMjg4IDU0MCwzMDZDNTQwLDMwOSA1MzksMzA4IDUzOSwzMTFDNTM4LDMxNiA1MzgsMzE1IDUzNywzMjFDNTM2LDMyOCA1MzUsMzI3IDUzMywzMzRDNTMzLDMzOSA1MjksMzUwIDUyOCwzNTNDNTI2LDM2NCA1MjEsMzY1IDUyNywzNzVDNTM3LDM4OSA2MDUsNDMyIDU0OCw0NjJDNTQxLDQ2NSA1NDIsNDY2IDU0NSw0NzNDNTU0LDQ5MSA1MzUsNDk1IDUzNyw0OTlDNTUyLDUxOCA1MzAsNTI0IDUzMiw1MzJDNTM1LDU0MyA1MzMsNTYyIDUzMSw1NjRDNTIzLDU4MCA1MjEsNTg1IDUwNCw1OTNDNDk1LDU5OCA0NjMsNTkxIDQ2Myw1OTFDNDQyLDU4MSA0MjcsNTkwIDQyNCw1OTJDNDEyLDU5OSA0MTUsNjAyIDM5MSw2NzVDMzgyLDcwNSAzODMsNzA2IDM4Miw3MDhDMzc5LDcxNSAzODIsNzE3IDM4Myw3MTlDMzgzLDczMiA0MDEsNzQ3IDQwNSw3NTJDNDE3LDc2NCA0MDAsNzczIDM5OSw3NzRDMzkzLDc3NyAyOTcsNzYzIDI5Myw3NjJDMjkwLDc2MiAyNTUsNzA3IDI1NSw3MDVDMjU0LDcwNSAyNTQsNzAyIDI1MSw2OTRDMjI5LDY0MSAyNDcsNTY4IDI0Nyw1MjBDMjQ3LDUwNCAyNDYsNTA1IDI0Miw0ODlDMjQxLDQ4MiAyMjcsNDcyIDIyNSw0NzJDMjEzLDQ2OSAyMTQsNDY4IDIxMiw0NjhDMTg3LDQ2NiAxODIsNDI1IDE4Nyw0MTBDMTk5LDM3MiAyMzQsNDEwIDIzOCw0MTJDMjU4LDQyMyAyNjYsNDE2IDI3Myw0MTNDMjkxLDQwNCAzMzgsMzQ1IDM5MywzNDVDNDMxLDM0NSA0NDEsMzMyIDQ1NiwzMjBDNDU5LDMxNyA0NTksMzE3IDQ2MiwzMTRDNDY0LDMxMiA0NzYsMjk5IDQ4MywyODZDNTA0LDI0MyA0OTgsMjM5IDUwMSwyMzRDNTA0LDIyNiA1MDIsMjIzIDUwMiwyMjFDNTA2LDIxMiA1MDEsMTk0IDUwNSwxODNDNTA3LDE3OCA0NDcsMTM3IDQ0NSwxMzJaIiBzdHlsZT0iZmlsbDp3aGl0ZTsiLz48L2c+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsMSwyMDY4LjI4ODM4MywyMTE1LjcxMDQ3OSkiPjxwYXRoIGQ9Ik04NDMsNDcwQzg0NCw0ODMgODQ1LDQ4MiA4NDUsNDk0Qzg0NSw1MjcgODQ1LDUyNyA4NDIsNTQ2QzgzMyw1OTAgODMxLDU4OSA4MTIsNjI5QzgxMiw2MzAgNzk5LDY0OSA3OTgsNjUwQzc5OCw2NTEgNzc4LDY3NyA3NzAsNjgyQzc2MSw2ODkgNzM0LDY3NyA3NTYsNjU1QzgwNSw2MDYgODQ0LDUwMiA3OTAsNDAxQzc2MSwzNDYgNzMzLDM0NiA3NTUsMzI3Qzc2NywzMTYgNzgxLDMzOCA3OTIsMzUwQzgwMSwzNTkgODM0LDQxNSA4MzcsNDM4QzgzNyw0NDIgODM5LDQ0MiA4NDAsNDUzQzg0MCw0NTQgODQzLDQ2MiA4NDMsNDcwWiIgc3R5bGU9ImZpbGw6d2hpdGU7Ii8+PC9nPjxnIHRyYW5zZm9ybT0ibWF0cml4KDEsMCwwLDEsMjA2OC4yODgzODMsMjExNS43MTA0NzkpIj48cGF0aCBkPSJNNzI2LDQ3MUM3MjUsNDY4IDcyMCw0NTIgNzE4LDQ1MEM2OTcsNDA3IDY3NCw0MDYgNjk0LDM4OEM3MDIsMzgxIDcxNSwzODkgNzE4LDM5NkM3MjEsNDAyIDczMiw0MDkgNzQ0LDQzNkM3NjMsNDc0IDc2MCw1MTMgNzYwLDUxM0M3NTgsNTE5IDc1Nyw1MzUgNzU3LDUzOEM3NTIsNTYyIDczMiw1OTcgNzI1LDYwNEM3MTUsNjE1IDcxNyw2MTggNzA0LDYyNEM2OTksNjI2IDY4OCw2MTcgNjg4LDYxM0M2ODQsNTkzIDcwNiw1OTQgNzIxLDU1M0M3MjUsNTQwIDcyNSw1NDAgNzI4LDUyN0M3MzMsNDk4IDcyNiw0NzggNzI2LDQ3MVoiIHN0eWxlPSJmaWxsOndoaXRlOyIvPjwvZz48ZyB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwxLDIwNjguMjg4MzgzLDIxMTUuNzEwNDc5KSI+PHBhdGggZD0iTTY1NSw1MTZDNjU1LDUxNCA2NTcsNTA2IDY1NCw0OTFDNjUwLDQ2NyA2MTgsNDUyIDY0Niw0MzdDNjU1LDQzMyA2NzEsNDU0IDY3NSw0NjJDNzA4LDUyNSA2NTcsNTgzIDY0Myw1NjlDNjIwLDU0OCA2NTEsNTQ3IDY1NSw1MTZaIiBzdHlsZT0iZmlsbDp3aGl0ZTsiLz48L2c+PC9nPjxnIHRyYW5zZm9ybT0ibWF0cml4KDEsMCwwLDEsMjA2OC4yODgzODMsMjExNS43MTA0NzkpIj48cGF0aCBkPSJNODQzLDQ3MEM4NDQsNDgzIDg0NSw0ODIgODQ1LDQ5NEM4NDUsNTI3IDg0NSw1MjcgODQyLDU0NkM4MzMsNTkwIDgzMSw1ODkgODEyLDYyOUM4MTIsNjMwIDc5OSw2NDkgNzk4LDY1MEM3OTgsNjUxIDc3OCw2NzcgNzcwLDY4MkM3NjEsNjg5IDczNCw2NzcgNzU2LDY1NUM4MDUsNjA2IDg0NCw1MDIgNzkwLDQwMUM3NjEsMzQ2IDczMywzNDYgNzU1LDMyN0M3NjcsMzE2IDc4MSwzMzggNzkyLDM1MEM4MDEsMzU5IDgzNCw0MTUgODM3LDQzOEM4MzcsNDQyIDgzOSw0NDIgODQwLDQ1M0M4NDAsNDU0IDg0Myw0NjIgODQzLDQ3MFoiIHN0eWxlPSJmaWxsOndoaXRlOyIvPjwvZz48ZyB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwxLDIwNjguMjg4MzgzLDIxMTUuNzEwNDc5KSI+PHBhdGggZD0iTTcyNiw0NzFDNzI1LDQ2OCA3MjAsNDUyIDcxOCw0NTBDNjk3LDQwNyA2NzQsNDA2IDY5NCwzODhDNzAyLDM4MSA3MTUsMzg5IDcxOCwzOTZDNzIxLDQwMiA3MzIsNDA5IDc0NCw0MzZDNzYzLDQ3NCA3NjAsNTEzIDc2MCw1MTNDNzU4LDUxOSA3NTcsNTM1IDc1Nyw1MzhDNzUyLDU2MiA3MzIsNTk3IDcyNSw2MDRDNzE1LDYxNSA3MTcsNjE4IDcwNCw2MjRDNjk5LDYyNiA2ODgsNjE3IDY4OCw2MTNDNjg0LDU5MyA3MDYsNTk0IDcyMSw1NTNDNzI1LDU0MCA3MjUsNTQwIDcyOCw1MjdDNzMzLDQ5OCA3MjYsNDc4IDcyNiw0NzFaIiBzdHlsZT0iZmlsbDp3aGl0ZTsiLz48L2c+PGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsMSwyMDY4LjI4ODM4MywyMTE1LjcxMDQ3OSkiPjxwYXRoIGQ9Ik02NTUsNTE2QzY1NSw1MTQgNjU3LDUwNiA2NTQsNDkxQzY1MCw0NjcgNjE4LDQ1MiA2NDYsNDM3QzY1NSw0MzMgNjcxLDQ1NCA2NzUsNDYyQzcwOCw1MjUgNjU3LDU4MyA2NDMsNTY5QzYyMCw1NDggNjUxLDU0NyA2NTUsNTE2WiIgc3R5bGU9ImZpbGw6d2hpdGU7Ii8+PC9nPjwvZz48L3N2Zz4=);
 }
 
-.chat-controls-container {
-    top: -36px;
-    margin-left: 11%;
-    margin-right: 11%;
-    text-align: right;
-}
-
 .p-marquee-song-icon {
     padding-left: 19px;
     background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAsTAAALEwEAmpwYAAAB+ElEQVR4nM2UO2/TUBiGPcHGwB9hZEMsCIEEQrAjgYRUFsTA0AGapI1Lk8ZxnCZ0iLgIMbEidUCkvsbHTqAwdEH8ANSqFzYQEnmQExxSR/EFiMQ7n/M+jz4ff5L0v6fF9sknvD3fpHtPw31aQ7gK7mEVt5up6CXbx56zdeoZW9db9NQm/kYT/5OG90OhwyoOZWxWsHmIxTIWiaWPeX+jxbtXLXof1+l+b+CjIaghUHGp4lIZlTuUBgDrF8BMBqzT+9rEJyhew6OOd6Q8MP8NsAeA0F5OA3hE90h51F6ZsA8BZjrA39gX0wDS2Jewv5WwPqxgv5Ax54sYF4YAIztAxd2p0nmt4NTKOLdWsU5rbByP3gvsl9IAwnIV/4yGdyLxwghgZANIGROUL6YBhKP5E0ABfXaAxbSA8OVkB+jkZwXIoZ8N7PNsJt8L333cmSLGJRnDXMI4GH5cfTCeXBKggn0uCbCMOReshfDdh7MP7CcAdcTVNYSoI75E/1ppOmA3/Guj9gvjAA33btxakKZExtyRJ+yHgAe8+Tw62MDfj1tq0pQUMedkjP64/XA87f592jfHAN7eNPsKzq4UkxzG5QKGXkDfz2PsLbDZnqd9MTJ//04D0R9baoPyKk6/jHM7DpA6CuKaiujUEIdVxEEF1yrRufJPymeZn58X7BEW/XsjAAAAAElFTkSuQmCC);
@@ -350,12 +345,9 @@ a-toast:hover {
     border-right: 1px dotted #0c4e5d !important;
 }
 
-#space-devider-42 {
+#space-devider-42
+{
     display: none !important;
-    width: 13%;
-    height: 100%;
-    white-space: normal;
-    border-left: 1px dotted #0c4e5d;
 }
 
 #drag-resize-chat {
@@ -376,6 +368,7 @@ a-toast:hover {
 }
 
 #chat-context-container {
+    box-sizing: border-box;
     display: inline-block;
     vertical-align: top;
     width: 100%;
@@ -749,10 +742,9 @@ a-toast:hover {
 
 .connected-client-p {
     display: inline-block;
-    color: #63eb2c;
+    color: #a4efcf;
     vertical-align: top;
     margin-top: -2px;
-    font-family: var(--set-font);
 }
 
 .connected-client-p-music-bot {
@@ -823,32 +815,6 @@ a-toast:hover {
     background-repeat: no-repeat;
     background-position: center;
     background-size: 100% 100%;
-}
-
-#chat-input-file-input-container {
-    width: calc(100% - 14% - 20px);
-    display: inline-block;
-    vertical-align: top;
-    background-color: #202020;
-    border-radius: 6px;
-    margin-left: 7%;
-    margin-right: 7%;
-    padding: 10px;
-    height: 95px;
-}
-
-#chat-input-container-text-input {
-    width: 100%;
-    min-height: 77px;
-    background-color: #202020;
-    color: white;
-    border-radius: 5px;
-    display: inline-block;
-    vertical-align: top;
-    outline: none;
-    border: none;
-    font-family: var(--set-font);
-    resize: none;
 }
 
 .single-group {
@@ -1124,13 +1090,6 @@ a-toast:hover {
     font-family: var(--set-font);
 }
 
-#space-devider4 {
-    display: inline-block;
-    vertical-align: top;
-    height: 25%;
-    width: 100%;
-}
-
 .single-chat-message
 {
     box-sizing: border-box;
@@ -1163,17 +1122,6 @@ a-toast:hover {
     height: 3px;
 }
 
-#chat-input-container-send-chat-input {
-    width: 58px;
-    height: 29px;
-    border: 0px;
-    transition: 0.3s ease;
-    border-radius: 3px;
-    color: white;
-    background: #7d8799;
-    vertical-align: top;
-}
-
 .connected-client-country-flag {
     width: 23px;
     height: 15px;
@@ -1186,10 +1134,8 @@ a-toast:hover {
 }
 
 #connected-local-client-input {
-    background-color: inherit;
+    background-color: transparent;
     height: 16px;
-    font-family: var(--set-font);
-    font-weight: bold;
     display: inline-block;
     vertical-align: top;
     outline: none;
@@ -1197,7 +1143,7 @@ a-toast:hover {
     /* as wide as the name: --own-name-length is the number of characters, written by channel-tree.js;
        1.1ch per character because letters are on average a little wider than the digit 0 */
     width: calc(var(--own-name-length, 8) * 1.1ch + 4px);
-    color: #CDDC39;
+    color: #ffea85;
     top: 3px;
 }
 
@@ -1291,7 +1237,13 @@ a-toast:hover {
 
 :is(#channel-list-container, #idle-clients-container) > .connected-client
 {
-    padding-left: 18px;
+    padding: 3px 9px 3px 8px;
+    --user-row-tint: 134 207 216;
+}
+
+:is(#channel-list-container, #idle-clients-container) > .connected-local-client
+{
+    --user-row-tint: 255 221 129;
 }
 
 .connected-client, .connected-local-client
@@ -1306,66 +1258,6 @@ a-toast:hover {
     padding-top: 3px;
     padding-bottom: 3px;
     min-width: max-content;
-}
-
-.custom-font-usage-Yellowtail {
-    font-family: Yellowtail !important;
-}
-
-.custom-font-usage-Bruno-Ace-SC {
-    font-family: Bruno Ace SC !important;
-}
-
-.custom-font-usage-Raleway {
-    font-family: Raleway !important;
-}
-
-.custom-font-usage-Kavoon {
-    font-family: Kavoon !important;
-}
-
-.custom-font-usage-Reenie-Beanie {
-    font-family: Reenie Beanie !important;
-}
-
-.custom-font-usage-Sacramento {
-    font-family: Sacramento !important;
-}
-
-.custom-font-usage-Sofia {
-    font-family: Sofia !important;
-}
-
-.custom-font-usage-Nova-Mono {
-    font-family: Nova Mono !important;
-}
-
-.custom-font-usage-Codystar {
-    font-family: Codystar !important;
-}
-
-.custom-font-usage-Londrina-Outline {
-    font-family: Londrina Outline !important;
-}
-
-.custom-font-usage-Mystery-Quest {
-    font-family: Mystery Quest !important;
-}
-
-.custom-font-usage-Nosifer {
-    font-family: Nosifer !important;
-}
-
-.custom-font-usage-Simonetta {
-    font-family: Simonetta !important;
-}
-
-.custom-font-usage-Hanalei {
-    font-family: Hanalei !important;
-}
-
-.custom-font-usage-Just-Me-Again-Down-Here {
-    font-family: Just Me Again Down Here !important;
 }
 
 .connected-local-client:hover {
@@ -1389,7 +1281,7 @@ a-toast:hover {
 /* this theme's --set-* dialog palette, because layout.style lays out and paints every dialog from these variables */
 :root {
 
-    --client-self-color: #cddc39;
+    --client-self-color: #ffea85;
     --client-unread-bg: #cddc39;
     --client-unread-color: #202414;
     --client-unread-border: #dce75d;
@@ -1450,8 +1342,9 @@ a-toast:hover {
     font-family: var(--set-font);
 }
 
-#custom-file-upload-button-image {
-    background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACnklEQVR4nO2aPWgUQRTHfzF32fOrCARtYquCglhY2mllGlGJYGspxgQEC7HRwsJCsBELSWdrHQutbI5rLh+ChRCwEQTFxCPBu2gxe6B7czuzezu7c+P7wx+umPf2vR8zN/sxIBKJRCKRSPSvrgPrQA/4PebeAz7EPVlp3oOiXXneBsCaB4W68poNgK4HhbpyzwZAMughMGUT6Jki4DGD/RiVDBjH5vuapgAA46xDCIBwADSAJaAF7MRuAYuo9a7TQQIBcIz07XkVmNXEBQGggd29ySqDM+GAZpxRvgFYwn6fv5OIDQJAC3sAzURsEAB2sAfQScTu14wxSgBkDXCsUZZAEAAWsQewkIhtaMYY5QLAJDCRMzZCbXGm5tsMboOVA2gAL4FdYAt4RD4Qs6RDaKO/EaocwCtNvic5c0Wofb6J+rPrxL8XGH4rHGmub1RRAO5rcvV9b4S8WVQZgMuol5Fpa/ZmztxZNKW5rlGjAjgDbGvyJN0FruTIn0WlAzgKbGpyDPMucMEibz12VpUKIALea+JN3gLOpeS9FY/ZJvuyqWuuZ1ReAMuaWFt/BU4m8tWA54lxe8CNDDWVBuCuJi6rPwOn43xHgJUh434Bc5Z1lQLgEsV9Quuibnh+GsZ1gPMWtdVy9JMp4BTwI0ejRfg7cNZQn1MAM8Cniprv+wtwPKXGSVcA6sC7ipvvexP9c4BTAC88aPxvb6BmZCkAbnvQsM5N4HCi1n1FA7iI31+P36IegZ0AOAF886BJk1+jpn6hAKaBjx40Z+tl1IuXiSIA1IA3HjSV1U+LAvDMg2by+kERAEKzABAAAkAACIA0hXA+eJitDkque1CoK7dtAIR8WPqqDQBQR8s3CGM59FCz+ppt8yKRSCQSif4P/QHQnpOS6ECJPwAAAABJRU5ErkJggg==);
+#space-devider4 #custom-file-upload-button-image
+{
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8' cy='8' r='1.5'/%3E%3Cpath d='m3 17 5-5 4 4 4-6 5 7'/%3E%3C/svg%3E");
 }
 
 .custom-file-upload-button {
@@ -1532,8 +1425,9 @@ a-toast:hover {
     background: #ffffff;
 }
 
-#custom-file-upload-button-song {
-    background-image: url(data:application/octet-stream;base64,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);
+#space-devider4 #custom-file-upload-button-song
+{
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13M9 9l11-2'/%3E%3Cellipse cx='6' cy='18' rx='3' ry='2.5'/%3E%3Cellipse cx='17' cy='16' rx='3' ry='2.5'/%3E%3C/svg%3E");
 }
 
 .text-input-pretty {
@@ -1970,20 +1864,6 @@ a-toast:hover {
     color: #c4ccd6;
 }
 
-#color-picker-selector-div {
-    display: none !important;
-    position: absolute;
-    bottom: 4px;
-    left: 3px;
-    width: 15px;
-    height: 15px;
-    z-index: 5;
-    background-color: #7d8799;
-    transition: 0.3s ease;
-    border-radius: 4px;
-    cursor: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAACXBIWXMAAAsTAAALEwEAmpwYAAAArElEQVR4nLXSwWkCQRQG4I8c1FLsQMW7l5CL4Cn2YAMK1qIFJBBIYg9iFYEFK1AUlYEnLHvIzgr+8G7z/TMPhmYZYo0F2k3gG464xsxzUA9d/JVgmlUdHOGEAhPsAx4wqMNjXAIUUZBe8FoHO1hiVino5sDvAJtSwQn9XHifZaww+g+28FWBv1HoKfAFnxX4kwNh+ihMh3Yl+JELU9JnP2OL91ihUVJB9m333ACuMDniCYMOBgAAAABJRU5ErkJggg==), auto;
-}
-
 #secret-identity-string-container-enter {
     color: white;
     height: auto !important;
@@ -2317,115 +2197,203 @@ div#local-settings-container .local-settings-segment.segment-selected {
     background-color: #36393f;
 }
 
-/* Keep the message field, attachment controls and Send button in one rounded composer. */
-#space-devider4 {
-    height: auto;
-    position: relative;
-    padding: 6px 0 10px 0;
-    box-sizing: border-box;
+/* keep the microphone above the draft */
+:root
+{
+    --mobile-draft-height: 64px;
+    --mobile-tools-height: 52px;
 }
 
-#chat-input-file-input-container {
-    display: block;
-    width: auto;
-    height: auto;
-    margin: 0 10px;
-    background-color: #17191d;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 16px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+:root:has(#chat-reply-preview:not([hidden]))
+{
+    --mobile-reply-height: calc(var(--reply-preview-height) + 4px);
+}
+
+:root:not(:has(#hide-chat-button.chat-hidden)) #microphone-push-to-talk-button-touch-device
+{
+    bottom: calc(var(--mobile-draft-height) + var(--mobile-tools-height) + var(--mobile-reply-height, 0px) + 22px);
+}
+
+/* keep the message and controls in one field */
+#space-devider4
+{
+    position: relative;
+    min-width: 0;
+    margin: 6px 10px 10px;
     box-sizing: border-box;
-    padding: 8px 10px 52px 10px;   /* the bottom padding is the controls row's room inside the card */
+    background: linear-gradient(165deg, #242932, #1a1e25 70%);
+    border: 1px solid #ffffff29;
+    border-radius: 14px;
+    box-shadow: inset 0 1px #ffffff0a, 0 4px 14px #0004;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-#chat-input-file-input-container:focus-within {
-    border-color: rgba(90, 150, 255, 0.55);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(90, 150, 255, 0.12);
+#space-devider4:not([style*="display: none"])
+{
+    display: grid !important;
 }
 
-#chat-input-container-text-input {
-    width: 100%;
-    min-height: 56px;
+#space-devider4:focus-within
+{
+    border-color: #75c9e8;
+    box-shadow: inset 0 1px #ffffff0a, 0 0 0 2px #76d4ff29, 0 4px 14px #0004;
+}
+
+#space-devider4 > div:first-child,
+#space-device4-1,
+#space-devider4 #play-pause-song-container:not([style*="visibility: visible"])
+{
+    display: none;
+}
+
+#chat-input-file-input-container
+{
+    min-width: 0;
+}
+
+#space-devider4 #chat-input-container-text-input
+{
+    display: block;
     box-sizing: border-box;
-    background-color: transparent;
-    border: none;
+    width: 100%;
+    height: var(--mobile-draft-height);
+    padding: 10px 13px;
+    border: 0;
     outline: none;
-    color: #e8ecf2;
-    font-size: 16px;
-    line-height: 1.45;
-    padding: 6px 8px;
     resize: none;
+    background: transparent;
+    color: #e8ecf2;
+    font: 16px/22px var(--set-font);
 }
 
-#chat-input-container-text-input::placeholder {
-    color: rgba(232, 236, 242, 0.35);
+#chat-input-container-text-input::placeholder
+{
+    color: #a7b2c2;
+    opacity: 1;
 }
 
-/* the controls move inside the card's bottom-right corner, because the old floating row
-   above the box read as disconnected from it */
-#space-devider4 .chat-controls-container {
+#space-devider4 #color-picker-selector-div
+{
     position: absolute;
-    top: auto;
-    right: 22px;
-    bottom: 20px;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    z-index: 3;
+    z-index: 1;
+    left: 14px;
+    bottom: -36px;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #1b2028;
+    border-radius: 50%;
+    background-color: #e8ecf2;
+    box-shadow: 0 0 0 1px #ffffff75, 0 2px 4px #0005;
 }
 
-#space-devider4 #play-pause-song-container,
-#space-devider4 #upload-image-container,
-#space-devider4 #upload-file-container {
+/* extend the touch area */
+#space-devider4 #color-picker-selector-div::after
+{
+    content: "";
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+}
+
+#space-devider4 .chat-controls-container
+{
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    min-height: var(--mobile-tools-height);
+    gap: 2px;
+    padding: 4px 10px 4px 48px;
+    background: linear-gradient(90deg, transparent, #ffffff21 12%, #ffffff21 88%, transparent) top center / 100% 1px no-repeat;
+}
+
+#space-devider4 :is(.custom-file-upload-button, #stop-song)
+{
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 4px solid transparent;
+    border-radius: 11px;
+    background-color: #8995a8;
+    background-position: center;
+    background-size: 19px 19px;
+    background-clip: padding-box;
+    box-shadow: none;
     transition: background-color 0.12s ease;
 }
 
-#space-devider4 #upload-image-container:active,
-#space-devider4 #upload-file-container:active,
-#space-devider4 #play-pause-song-container:active {
-    background-color: rgba(255, 255, 255, 0.08);
+#space-devider4 :is(.custom-file-upload-button, #stop-song):active
+{
+    background-color: #637086;
 }
 
-/* send is the one accent in the row, because it is the primary action */
-#chat-input-container-send-chat-input {
-    width: auto;
-    height: 42px;
-    padding: 0 22px;
-    margin-left: 4px;
-    border: 0;
-    border-radius: 12px;
-    background: #3f8cff;
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+#chat-input-container-send-chat-input
+{
+    font-family: var(--set-font);
+    letter-spacing: 0;
+    transition: background-color 0.12s ease;
 }
 
-#chat-input-container-send-chat-input:active {
-    background: #5c9dff;
+/* keep room for all four attachments */
+@media (max-width: 350px)
+{
+    #space-devider4 .chat-controls-container
+    {
+        gap: 0;
+        padding-right: 7px;
+    }
+
+    #space-devider4 :is(.custom-file-upload-button, #stop-song)
+    {
+        width: 40px;
+        border-inline-width: 2px;
+    }
 }
 
-/* the format tools (text colour, font size) stay reachable but quiet in the card's bottom-left */
-#chat-input-file-input-container #color-picker-selector-div {
-    left: 16px;
-    bottom: 16px;
-    opacity: 0.4;
-}
+/* align tools beside the draft */
+@media (min-width: 560px)
+{
+    :root
+    {
+        --mobile-draft-height: 56px;
+        --mobile-tools-height: 0px;
+    }
 
-#chat-input-file-input-container #chat-input-font-size-range {
-    left: 44px;
-    bottom: 20px;
-    width: 80px;
-    opacity: 0.4;
-    accent-color: #3f8cff;
+    #space-devider4
+    {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+    }
+
+    #chat-input-file-input-container
+    {
+        display: flex;
+        align-items: center;
+        min-height: var(--mobile-draft-height);
+        margin-left: 44px;
+    }
+
+    #space-devider4 #color-picker-selector-div
+    {
+        left: -30px;
+        bottom: calc(50% - 10px);
+    }
+
+    #space-devider4 #chat-input-container-text-input
+    {
+        field-sizing: content;
+        min-width: 0;
+        height: auto;
+        max-height: var(--mobile-draft-height);
+        padding: 6px 10px;
+    }
+
+    #space-devider4 .chat-controls-container
+    {
+        padding: 6px 10px;
+        background: linear-gradient(transparent, #ffffff21 24%, #ffffff21 76%, transparent) left center / 1px 100% no-repeat;
+    }
 }
 
 /* the mic centres on the true middle; the old calc(50% - 19px) assumed a 38px button and the
@@ -2477,7 +2445,7 @@ div#local-settings-container .local-settings-segment.segment-selected {
     --chat-meta-color: #a8b5bd;
 }
 
-:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #video-stream-popup)
+:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #chat-color-menu, #video-stream-popup)
 {
     --groups-radius: 8px;
     --groups-title-background: var(--set-panel);
@@ -2601,7 +2569,7 @@ div#local-settings-container div#menu-bar-container
 }
 
 :root :is(#groups-dialog, #groups-icon-picker, #groups-log-dialog, #moderation-dialog, #server-info-dialog) .groups-titlebar,
-:root #server-info-header
+:root :is(#server-info-header, #chat-color-header)
 {
     min-height: 46px;
     box-sizing: border-box;
@@ -2688,13 +2656,17 @@ div#local-settings-container div#menu-bar-container
     border-bottom: 0;
 }
 
+:root
+{
+    --reply-preview-height: 50px;
+}
+
 :root #chat-reply-preview
 {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
     gap: 1px;
-    height: 50px;
     padding: 4px 52px 4px 10px;
     border-left: 3px solid var(--reaction-accent);
     border-radius: 6px;
@@ -2943,72 +2915,12 @@ div#local-settings-container div#menu-bar-container
     background: #303842;
 }
 
-:root:has(#layout-edit-button[style*="display: none"]) #space-devider4 .chat-controls-container
+/* Keep the log button clear of Send. */
+:root:has(#communication-system-head-menu[data-layout-toolbar]) #show-hide-log-button
 {
-    right: 24px;
-}
-
-/* The message box follows the Default theme of a computer: grey buttons in place of the bright blue
-   ones, and a grey Send button. The buttons stay 38px high for a finger. */
-.custom-file-upload-button
-{
-    background-color: #7d8799;
-    background-position: center;
-    background-size: 18px 18px;
-}
-
-.custom-file-upload-button:is(:hover, :active)
-{
-    background-color: #36393f;
-}
-
-#space-devider4 #play-pause-song-container,
-#space-devider4 #upload-image-container,
-#space-devider4 #upload-file-container
-{
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-}
-
-#chat-input-container-send-chat-input
-{
-    height: 38px;
-    padding: 0 18px;
-    border-radius: 10px;
-    background: #7d8799;
-    font-size: 13px;
-    font-weight: 400;
-    letter-spacing: 0;
-}
-
-#chat-input-container-send-chat-input:is(:hover, :active)
-{
-    background: #36393f;
-}
-
-/* On a window of 700px or more the buttons stand beside the text, as in the Default theme. On a
-   narrower screen they keep their own row under the text, because the text would get too narrow. */
-@media (min-width: 700px)
-{
-    #chat-input-file-input-container
-    {
-        padding: 6px 230px 24px 10px;
-    }
-
-    #chat-input-container-text-input
-    {
-        min-height: 46px;
-    }
-
-    #space-devider4 .chat-controls-container
-    {
-        top: 50%;
-        right: 30px;
-        bottom: auto;
-        gap: 6px;
-        transform: translateY(-52%);
-    }
+    left: 0;
+    right: auto;
+    border-radius: 0 4px 0 0;
 }
 
 /* Use a grid while chat is visible on touch screens so the chat fits the space beside the channel list. */
@@ -3049,7 +2961,7 @@ div#local-settings-container div#menu-bar-container
 {
     :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden))
     {
-        --mobile-tree-width: clamp(76px, calc(25vw / var(--ui-display-scale, 1)), 110px);
+        --mobile-tree-width: clamp(104px, calc(33vw / var(--ui-display-scale, 1)), 172px);
     }
 
     :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #space-devider1
@@ -3085,12 +2997,10 @@ div#local-settings-container div#menu-bar-container
     {
         display: flex !important;
         align-items: center;
-        gap: 4px;
+        gap: 6px;
         box-sizing: border-box;
         min-width: 0;
-        min-height: 34px;
-        padding: 4px 4px 4px 0;
-        border-left: 3px solid transparent;
+        padding: 4px 10px 4px 15px;
     }
 
     /* The channel tree is flat. Hide channel rows and users separated from the local user by a channel row. */
@@ -3107,9 +3017,7 @@ div#local-settings-container div#menu-bar-container
         display: none !important;
     }
 
-    /* the name of the song a person plays: a second line under the person's name, starting where the name
-       starts (22px: the 18px circle and its 4px distance). layout.style shortens it to the note picture
-       when the line is 60px wide or less */
+    /* Align the song title with the name below the audio icon. */
     :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client:has(> .marquee-music-playing-container[style*="inline-block"])
     {
         flex-wrap: wrap;
@@ -3117,20 +3025,21 @@ div#local-settings-container div#menu-bar-container
 
     :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > .marquee-music-playing-container[style*="inline-block"]
     {
-        flex: 0 0 calc(100% - 22px);
-        max-width: calc(100% - 22px);
-        margin-left: 22px;
+        flex: 0 0 calc(100% - 26px);
+        max-width: calc(100% - 26px);
+        margin-left: 26px;
         font-size: 11px;
     }
 
     :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > .client-audio-state
     {
         /* the badge is a circle, so it has the same width and height */
-        flex: 0 0 18px;
-        width: 18px;
-        height: 18px;
+        flex: 0 0 20px;
+        width: 20px;
+        height: 20px;
+        margin-right: 0;
         background-position: center;
-        background-size: 14px 14px;
+        background-size: 16px 16px;
     }
 
     /* A name takes up to two lines; a longer name ends with three dots. The user's own name is a text
@@ -3143,8 +3052,7 @@ div#local-settings-container div#menu-bar-container
         margin: 0;
         top: 0;
         overflow: hidden;
-        font-size: 13px;
-        line-height: 16px;
+        line-height: 19px;
         text-overflow: ellipsis;
     }
 
@@ -3175,15 +3083,8 @@ div#local-settings-container div#menu-bar-container
     :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > .connected-client-p-received-messages-number
     {
         position: absolute;
-        inset: auto auto 3px 28px;
+        inset: auto auto 3px 11px;
         margin: 0;
-    }
-
-    /* the row of a person who talks: a green line at the left edge and a lighter background */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client:has(> .client-audio-state-microphone-active)
-    {
-        border-left-color: #63eb2c;
-        background: linear-gradient(90deg, #63eb2c40, #63eb2c00);
     }
 
     /* the hold-to-talk button stands under the list, in the middle of the column, and no longer on the chat */
@@ -3273,23 +3174,6 @@ div#local-settings-container div#menu-bar-container
     line-height: 22px;
 }
 
-/* Highlight the message field on focus and dim it when the selected conversation cannot receive text. */
-#space-devider4 #chat-input-container-text-input
-{
-    border: 1px solid #ffffff1f;
-    border-radius: 12px;
-    background: #121418;
-    box-shadow: inset 0 2px 6px #00000080;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-#space-devider4 #chat-input-container-text-input:focus
-{
-    border-color: #05a3ff;
-    box-shadow: inset 0 2px 6px #00000080, 0 0 0 3px #05a3ff33;
-    outline: none;
-}
-
 #space-devider4 #chat-input-container-text-input:disabled
 {
     padding-left: 38px;
@@ -3309,32 +3193,6 @@ div#local-settings-container div#menu-bar-container
 {
     opacity: 0.4;
     cursor: not-allowed;
-}
-
-:root:has(#layout-edit-button[style*="display: none"]) #space-devider4 > div:first-child
-{
-    display: none;
-}
-
-@media (max-height: 500px) and (min-width: 520px)
-{
-    #space-devider4 #chat-input-file-input-container
-    {
-        padding: 5px 220px 5px 8px;
-    }
-
-    #space-devider4 #chat-input-container-text-input
-    {
-        height: 46px;
-        min-height: 46px;
-    }
-
-    #space-devider4 .chat-controls-container
-    {
-        top: 50%;
-        bottom: auto;
-        transform: translateY(-55%);
-    }
 }
 
 @media (max-width: 620px)

@@ -3,7 +3,7 @@
 {
     position: fixed;
     inset: 0;
-    z-index: 9000;
+    z-index: 49;
     display: none;
     align-items: center;
     justify-content: center;

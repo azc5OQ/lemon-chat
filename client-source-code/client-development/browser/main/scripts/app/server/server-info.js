@@ -562,7 +562,11 @@ function server_info__open()
         dialog.style.top = "";
         dialog.style.right = "";
         dialog.style.bottom = "";
-        dialog.showModal();
+        dialog.show();
+    }
+    else
+    {
+        dialog.focus();
     }
     server_info__request(false);
 }

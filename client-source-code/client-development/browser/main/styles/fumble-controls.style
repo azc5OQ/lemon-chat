@@ -663,12 +663,6 @@
     line-height: 16px !important;
 }
 
-:root:has(#style-theme-fumble:not([media])) body #server-info-dialog::backdrop
-{
-    background: transparent;
-    backdrop-filter: none;
-}
-
 :root:has(#style-theme-fumble:not([media])) body #server-info-body
 {
     padding: 5px 8px 7px;

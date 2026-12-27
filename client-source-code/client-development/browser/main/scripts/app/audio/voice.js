@@ -540,7 +540,7 @@ function voice__create_new_peer_connection_object_for_use(is_this_reconnect = fa
  */
 function voice__update_microphone_button()
 {
-    if (typeof member_conversations !== "undefined" && member_conversations.inbox)
+    if (typeof member_conversations !== "undefined" && member_conversations.active)
     {
         member_conversations__schedule_refresh();
     }
@@ -573,17 +573,43 @@ function voice__update_microphone_button()
 }
 
 /**
- * @brief requests microphone access, builds capture and reports readiness to the server
+ * @brief requests microphone access and starts voice capture
  *
- * @return void
+ * @param function show_error -> displays the reason when the microphone cannot start
+ *
+ * @return Promise|false -> the pending request or false if the browser cannot ask
  */
-function voice__activate_microphone()
+function voice__activate_microphone(show_error = utils__custom_alert)
 {
-    // report unavailable microphone APIs before calling getUserMedia
-    if (navigator.mediaDevices == null || typeof navigator.mediaDevices.getUserMedia != "function")
+    function report_error(message)
     {
-        utils__custom_alert("the microphone needs a secure connection: open the client over HTTPS, from localhost, or as a local file. you are most likely loading it over plain HTTP.");
-        return;
+        if (!g_is_microphone_enabled)
+        {
+            g_is_continuous_transmission_active = false;
+            document.getElementById("toggle-microphone").checked = false;
+            head_menu__refresh_desktop_controls();
+        }
+        show_error(message, "microphone");
+    }
+
+    // check the page address
+    if (navigator.mediaDevices == null || typeof navigator.mediaDevices.getUserMedia !== "function")
+    {
+        if (window.isSecureContext === false && window.self !== window.top)
+        {
+            report_error("Your browser blocks the microphone while Lemon Chat is inside this page. Open Lemon Chat in its own tab and try again.");
+        }
+        else if (window.isSecureContext === false && window.location.protocol === "http:")
+        {
+            report_error("Browsers normally require HTTPS for microphone access, even on a local network. This page uses HTTP.\n\n"
+                + "Open Lemon Chat over HTTPS or open a trusted copy of client.html directly on your device.\n\n"
+                + "If the server runs on this device, you can also use HTTP with localhost or 127.0.0.1.");
+        }
+        else
+        {
+            report_error("Your browser cannot use the microphone on this page. Try opening Lemon Chat directly in a new tab or in another browser.");
+        }
+        return false;
     }
 
     let microphone_constraints = { audio: true };
@@ -679,10 +705,20 @@ function voice__activate_microphone()
                 }
 
             },
-            function(fail)
+            function(error)
             {
-                console.log("voice__activate_microphone is acting weird");
-                console.log(fail);
+                if (error.name === "NotAllowedError")
+                {
+                    report_error("Lemon Chat does not have permission to use your microphone. Allow microphone access in your browser and device settings, then try again.");
+                }
+                else if (error.name === "NotFoundError")
+                {
+                    report_error("Your browser could not find a microphone. Connect one and try again.");
+                }
+                else
+                {
+                    report_error("Your browser could not start the microphone. Check your audio input settings and try again.");
+                }
             }
         )
         .catch(function(error)
@@ -723,7 +759,7 @@ function voice__process_audio_state_of_single_client(client)
     }
 
     g_client_list[client_index].audio_state = client.audio_state;
-    if (typeof member_conversations !== "undefined" && member_conversations.inbox && Number(g_client_list[client_index].channel_id) === Number(g_current_channel_id))
+    if (typeof member_conversations !== "undefined" && member_conversations.active && Number(g_client_list[client_index].channel_id) === Number(g_current_channel_id))
     {
         member_conversations__refresh_voice(channel_tree__get_channel_by_id(g_channel_list, g_current_channel_id));
     }

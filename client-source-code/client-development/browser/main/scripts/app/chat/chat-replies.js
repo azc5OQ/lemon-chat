@@ -1,9 +1,10 @@
 // this file adds quoted replies to channel and private messages
 // the quote is sent inside the encrypted message along with the reply text
 
-var chat_replies =
-{
+var chat_replies = {
     enabled: false,
+    show_full_text: true,
+    preview: null,
     pending: new WeakMap(),
     messages: new WeakMap(),
     references: new WeakMap()
@@ -100,12 +101,125 @@ function chat_replies__refresh_avatars(sender_client_id)
 }
 
 /**
+ * @brief closes the full quote without changing the saved excerpt
+ */
+function chat_replies__hide_full_text()
+{
+    const preview = chat_replies.preview;
+    if (!preview)
+    {
+        return;
+    }
+    chat_replies.preview = null;
+    clearTimeout(preview.timer);
+    if (preview.panel)
+    {
+        preview.panel.remove();
+        preview.block.title = preview.title;
+        preview.block.removeAttribute("aria-describedby");
+    }
+}
+
+/**
+ * @brief shows a clipped quote when the pointer rests on it or the keyboard selects it
+ *
+ * @param Event event -> pointer or focus event on the quote
+ */
+function chat_replies__request_full_text(event)
+{
+    const block = event.currentTarget;
+    if (!chat_replies.enabled || !chat_replies.show_full_text || event.pointerType === "touch" ||
+        (event.type === "focus" && !block.matches(":focus-visible")))
+    {
+        return;
+    }
+
+    chat_replies__hide_full_text();
+    chat_replies.preview = {
+        block: block,
+        title: block.title,
+        timer: setTimeout(chat_replies__show_full_text, 240)
+    };
+}
+
+/**
+ * @brief reads the original from this conversation only while the quote is open
+ */
+function chat_replies__show_full_text()
+{
+    const preview = chat_replies.preview;
+    const block = preview.block;
+    const reference = chat_replies.references.get(block);
+    if (!reference || reference.is_deleted || !block.getClientRects().length)
+    {
+        chat_replies.preview = null;
+        return;
+    }
+
+    // keep unsent edits private
+    const original = chat_replies__find_original(block.closest(".chat-context"), reference.quote);
+    const edit = original && chat_reactions.edits.get(original);
+    const saved = reference.quote.text;
+    const source = edit?.original_text ?? original?.textContent;
+
+    // preserve quotes after edits
+    let text = saved;
+    if (source && source.startsWith(saved))
+    {
+        text = source;
+        if (!edit && original.querySelector(".chat-inline-emoji"))
+        {
+            text = Array.from(original.childNodes, node => node.dataset?.serverEmojiShortcode ?? node.textContent).join("");
+        }
+    }
+    const excerpt = reference.text;
+    if (text === saved && excerpt.scrollHeight <= excerpt.clientHeight && excerpt.scrollWidth <= excerpt.clientWidth)
+    {
+        chat_replies.preview = null;
+        return;
+    }
+
+    // keep the chat still
+    const panel = document.createElement("span");
+    preview.panel = panel;
+    if (typeof panel.showPopover !== "function")
+    {
+        block.title = text;
+        return;
+    }
+    panel.id = "chat-reply-full-text";
+    panel.popover = "manual";
+    panel.setAttribute("role", "tooltip");
+    panel.textContent = text;
+    block.title = "";
+    block.setAttribute("aria-describedby", panel.id);
+    block.appendChild(panel);
+    panel.showPopover();
+
+    // prefer space above the quote
+    const anchor = block.getBoundingClientRect();
+    const scale = panel.getBoundingClientRect().width / panel.offsetWidth;
+    const above = anchor.top - 8;
+    const below = window.innerHeight - anchor.bottom - 8;
+    panel.style.maxHeight = Math.max(0, above, below) / scale + "px";
+    const bounds = panel.getBoundingClientRect();
+    const left = Math.min(anchor.left, window.innerWidth - bounds.width - 8);
+    const top = bounds.height <= above ? anchor.top - bounds.height + 1 : anchor.bottom - 1;
+    panel.style.left = Math.max(8, left) / scale + "px";
+    panel.style.top = top / scale + "px";
+}
+
+/**
  * @brief shows whether the quoted message is still available without changing its saved text
  *
  * @param block quoted preview displayed above a reply
  */
 function chat_replies__update_reference(block)
 {
+    if (chat_replies.preview?.block === block)
+    {
+        chat_replies__hide_full_text();
+    }
     let reference = chat_replies.references.get(block);
     let original = chat_replies__find_original(block.closest(".chat-context"), reference.quote);
     let message = original && chat_replies.messages.get(original);
@@ -150,6 +264,10 @@ function chat_replies__forget(state, is_deleted)
     let message = chat_replies.messages.get(state.element);
     if (state.quote_element)
     {
+        if (chat_replies.preview?.block === state.quote_element)
+        {
+            chat_replies__hide_full_text();
+        }
         chat_replies.references.delete(state.quote_element);
         state.quote_element.remove();
     }
@@ -178,8 +296,7 @@ function chat_replies__validate(quote)
     {
         return null;
     }
-    let result =
-    {
+    let result = {
         message_id: quote.message_id,
         author_public_key: quote.author_public_key,
         author_name: quote.author_name.slice(0, 128),
@@ -263,6 +380,8 @@ function chat_replies__register(state, name, quote)
         text: text,
         status: status
     });
+    block.onpointerenter = block.onfocus = chat_replies__request_full_text;
+    block.onpointerleave = block.onblur = chat_replies__hide_full_text;
     block.onclick = function()
     {
         let context = state.element.closest(".chat-context");
@@ -312,8 +431,7 @@ function chat_replies__take(context)
     {
         return null;
     }
-    let result =
-    {
+    let result = {
         message_id: pending.state.id,
         author_public_key: pending.state.author,
         author_name: pending.state.author_name,
@@ -331,6 +449,7 @@ function chat_replies__refresh()
     {
         return;
     }
+    chat_replies__hide_full_text();
     let preview = document.getElementById("chat-reply-preview");
     if (!preview)
     {
@@ -360,10 +479,37 @@ function chat_replies__setup()
     let checkbox = document.getElementById("local-settings-chat-replies");
     chat_replies.enabled = utils__storage_get("lemon_chat_replies", "1") === "1";
     checkbox.checked = chat_replies.enabled;
+    const hover = document.getElementById("local-settings-chat-reply-hover");
+    chat_replies.show_full_text = utils__storage_get("lemon_chat_reply_hover", "1") === "1";
+    hover.checked = chat_replies.show_full_text;
+    hover.disabled = !chat_replies.enabled;
+    hover.onchange = function()
+    {
+        chat_replies.show_full_text = hover.checked;
+        utils__storage_set("lemon_chat_reply_hover", hover.checked ? "1" : "0");
+        chat_replies__hide_full_text();
+    };
+    window.addEventListener("blur", chat_replies__hide_full_text);
+    window.addEventListener("resize", chat_replies__hide_full_text);
+    document.addEventListener("scroll", function(event)
+    {
+        if (chat_replies.preview && event.target !== chat_replies.preview.panel)
+        {
+            chat_replies__hide_full_text();
+        }
+    }, true);
+    document.addEventListener("keydown", function(event)
+    {
+        if (event.key === "Escape" && chat_replies.preview)
+        {
+            chat_replies__hide_full_text();
+        }
+    });
     document.body.classList.toggle("chat-replies-disabled", !chat_replies.enabled);
     checkbox.onchange = function()
     {
         chat_replies.enabled = checkbox.checked;
+        hover.disabled = !chat_replies.enabled;
         chat_reactions__close_actions(false);
         for (let element of document.querySelectorAll("[data-chat-reaction-id]"))
         {

@@ -83,6 +83,134 @@
     opacity: 0.65;
 }
 
+/* Keep the author and excerpt together above the answer. */
+:root:has(:is(#style-theme-hybrid, #style-theme-hybrid-v2, #style-theme-default):not([media])) .chat-reply-quote
+{
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 5px;
+    margin: 0 0 2px;
+    padding: 1px 5px 1px 0;
+    border: 0;
+    background: transparent;
+    color: var(--quote-ink);
+    line-height: 1.45;
+
+    & > svg
+    {
+        display: block;
+        width: 1.32em;
+        height: 1.32em;
+        transform: rotate(90deg);
+        fill: none;
+        stroke: var(--quote-arrow);
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    & .chat-reply-content
+    {
+        grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+        align-items: baseline;
+        gap: 1px 6px;
+        border: 0;
+    }
+
+    & strong
+    {
+        box-sizing: border-box;
+        max-width: clamp(5em, 36cqi, 14em);
+        padding: 0 4px;
+        border-radius: 2px;
+        background: var(--quote-tag);
+        color: var(--quote-author);
+    }
+
+    & .chat-reply-text
+    {
+        word-break: normal;
+        opacity: 1;
+    }
+
+    & .chat-reply-status
+    {
+        grid-column: 1 / -1;
+        color: inherit;
+        opacity: 1;
+    }
+
+    &:is(:hover, :focus-visible) strong
+    {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+}
+
+:root:has(:is(#style-theme-hybrid, #style-theme-hybrid-v2):not([media])) .chat-reply-quote
+{
+    padding: 1px 5px 3px;
+    border-radius: 0;
+    background:
+        linear-gradient(to top, var(--quote-rule), transparent) left top / 1px calc(100% - 1px) no-repeat,
+        linear-gradient(to right, var(--quote-rule), transparent) left bottom / 100% 1px no-repeat;
+}
+
+:root:has(#style-theme-hybrid:not([media])) .chat-reply-quote
+{
+    --quote-rule: #5484af80;
+    --quote-arrow: #5484af;
+    --quote-tag: #e2effa;
+    --quote-author: #285980;
+    --quote-ink: #506477;
+}
+
+:root:has(#style-theme-hybrid-v2:not([media])) .chat-reply-quote
+{
+    --quote-rule: #52b58575;
+    --quote-arrow: #52b585;
+    --quote-tag: #15362b;
+    --quote-author: #85d9ac;
+    --quote-ink: #a0bcb1;
+    font: 12px/1.45 var(--reaction-font);
+}
+
+:root:has(#style-theme-default:not([media])) .chat-reply-quote
+{
+    --quote-arrow: #72d6cf;
+    --quote-tag: #2a575c;
+    --quote-author: #96e5da;
+    --quote-ink: #d3e2e8;
+    margin-top: 3px;
+    padding: 3px 8px 3px 4px;
+    border-radius: 4px;
+    background: rgb(9 26 34 / 48%);
+}
+
+/* Show the original without moving the reply. */
+#chat-reply-full-text
+{
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    margin: 0;
+    width: max-content;
+    max-width: min(36rem, calc((100vw - 16px) / var(--chat-display-scale, 1)));
+    padding: 8px 10px;
+    background: var(--reaction-panel);
+    border: 1px solid var(--reaction-border);
+    border-radius: var(--reaction-radius, 4px);
+    box-shadow: var(--reaction-shadow, 0 2px 6px #0003);
+    color: var(--reaction-text);
+    font: inherit;
+    line-height: 1.5;
+    text-align: left;
+    white-space: pre-wrap;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
 .chat-reply-status[hidden]
 {
     display: none;
@@ -117,18 +245,29 @@
     background: var(--reaction-selected) !important;
 }
 
+/* Reserve space above the input only while replying. */
+#communication-system-container:has(#chat-reply-preview:not([hidden]))
+{
+    --reply-space: calc(var(--reply-preview-height, 32px) + 8px);
+}
+
+:root #communication-system-container #space-devider4:has(> #chat-reply-preview:not([hidden]))
+{
+    margin-top: var(--reply-space) !important;
+}
+
 #chat-reply-preview
 {
     position: absolute;
     z-index: 2;
-    bottom: calc(100% + 3px);
+    bottom: calc(100% + 4px);
     left: 0;
     right: 0;
     box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: 10px;
-    height: 32px;
+    height: var(--reply-preview-height, 32px);
     min-width: 0;
     padding: 5px 34px 5px 10px;
     border: 1px solid var(--reaction-border);

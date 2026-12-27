@@ -1,8 +1,6 @@
 // handles server messages and builds client requests for the browser and Node
 // dispatch.js routes worker results to these handlers
 
-var is_long_press = null;
-
 /**
  * @brief creates the stored client record from a server list entry
  *
@@ -365,7 +363,7 @@ var server_msg = {
                     continue;
                 }
 
-                UI.setup_channel_touch_events(elements[i]);
+                UI.setup_tree_touch_events(elements[i]);
 
                 elements[i].getElementsByClassName("single-channel-collapse-button")[0].addEventListener("mousedown", UI.collapse_expand_channel);
             }
@@ -612,57 +610,9 @@ var server_msg = {
 
         let elements = document.querySelectorAll('.connected-client[data-connected-client-id="' + single_client.client_id + '"]');
 
-        // local user uses diferent handler
         for (let i = 0; i < elements.length; i++)
         {
-
-            if (g_is_client_running_under_touch_device)
-            {
-
-                let local_touch_press_timer = null; // for touch devices
-
-                elements[i].addEventListener("touchstart", (event) =>
-                {
-
-                    is_long_press = false;
-
-                    // capture the target before the event ends and currentTarget becomes null
-
-                    const currentTarget = event.currentTarget;
-                    const clientY = event.touches[0].clientY;
-                    const clientX = event.touches[0].clientX;
-
-                    local_touch_press_timer = window.setTimeout(() =>
-                        {
-
-                            is_long_press = true;
-                            UI.connected_user_onmousedown(event, true, clientX, clientY, currentTarget);
-                        },
-                        600, event);
-
-                });
-
-                elements[i].addEventListener("touchend", (event) =>
-                {
-
-                    clearTimeout(local_touch_press_timer); // cancel the pending long press when the touch ends
-
-                    const currentTarget = event.currentTarget;
-                    const clientY = event.changedTouches[0].pageY;
-                    const clientX = event.changedTouches[0].pageX;
-
-                    if (is_long_press == false)
-                    {
-                        UI.connected_user_onmousedown(event, true, clientX, clientY, currentTarget, true);
-                    }
-                });
-
-            }
-            else
-            {
-                elements[i].addEventListener("mousedown", UI.connected_user_onmousedown);
-            }
-            // elements[i].style.backgroundColor = "";
+            UI.setup_client_row_events(elements[i]);
         }
 
         // rebind focusout after replacing the row markup
@@ -861,50 +811,7 @@ var server_msg = {
 
         let element = document.querySelector('.connected-client[data-connected-client-id="' + msg.message.client_id + '"]');
 
-        if (g_is_client_running_under_touch_device)
-        {
-            let local_touch_press_timer = null; // for touch devices
-
-            element.addEventListener("touchstart", (event) =>
-            {
-
-                is_long_press = false;
-
-                // capture the target before the event ends and currentTarget becomes null
-
-                const currentTarget = event.currentTarget;
-                const clientY = event.touches[0].clientY;
-                const clientX = event.touches[0].clientX;
-
-                local_touch_press_timer = window.setTimeout(() =>
-                    {
-
-                        is_long_press = true;
-                        UI.connected_user_onmousedown(event, true, clientX, clientY, currentTarget);
-                    },
-                    600, event);
-
-            });
-
-            element.addEventListener("touchend", (event) =>
-            {
-
-                clearTimeout(local_touch_press_timer); // cancel the pending long press when the touch ends
-
-                const currentTarget = event.currentTarget;
-                const clientY = event.changedTouches[0].pageY;
-                const clientX = event.changedTouches[0].pageX;
-
-                if (is_long_press == false)
-                {
-                    UI.connected_user_onmousedown(event, true, clientX, clientY, currentTarget, true);
-                }
-            });
-        }
-        else
-        {
-            element.addEventListener("mousedown", UI.connected_user_onmousedown);
-        }
+        UI.setup_client_row_events(element);
 
         // play sound in case the client that came back from idle mode joined channel of local client
         let local_client_channel_id = channel_tree__get_client_by_client_id(g_local_client_id).channel_id;
@@ -1275,7 +1182,7 @@ var server_msg = {
                     continue;
                 }
 
-                UI.setup_channel_touch_events(elements[i]);
+                UI.setup_tree_touch_events(elements[i]);
 
                 elements[i].getElementsByClassName("single-channel-collapse-button")[0].addEventListener("mousedown", UI.collapse_expand_channel);
             }
@@ -2282,50 +2189,7 @@ var server_msg = {
 
         let element = document.querySelector('.connected-client[data-connected-client-id="' + msg.message.client_id + '"]');
 
-        if (g_is_client_running_under_touch_device)
-        {
-            let local_touch_press_timer = null; // for touch devices
-
-            element.addEventListener("touchstart", (event) =>
-            {
-
-                is_long_press = false;
-
-                // capture the target before the event ends and currentTarget becomes null
-
-                const currentTarget = event.currentTarget;
-                const clientY = event.touches[0].clientY;
-                const clientX = event.touches[0].clientX;
-
-                local_touch_press_timer = window.setTimeout(() =>
-                    {
-
-                        is_long_press = true;
-                        UI.connected_user_onmousedown(event, true, clientX, clientY, currentTarget);
-                    },
-                    600, event);
-
-            });
-
-            element.addEventListener("touchend", (event) =>
-            {
-
-                clearTimeout(local_touch_press_timer); // cancel the pending long press when the touch ends
-
-                const currentTarget = event.currentTarget;
-                const clientY = event.changedTouches[0].pageY;
-                const clientX = event.changedTouches[0].pageX;
-
-                if (is_long_press == false)
-                {
-                    UI.connected_user_onmousedown(event, true, clientX, clientY, currentTarget, true);
-                }
-            });
-        }
-        else
-        {
-            element.addEventListener("mousedown", UI.connected_user_onmousedown);
-        }
+        UI.setup_client_row_events(element);
 
         if (g_local_client_id != msg.message.client_id && local_client_channel_id == client_old_channel_id)
         {
@@ -2537,51 +2401,7 @@ var server_msg = {
         let elements = document.getElementsByClassName('connected-client');
         for (let i = 0; i < elements.length; i++)
         {
-            if (g_is_client_running_under_touch_device)
-            {
-                let local_touch_press_timer = null; // for touch devices
-
-                elements[i].addEventListener("touchstart", (event) =>
-                {
-
-                    is_long_press = false;
-
-                    // capture the target before the event ends and currentTarget becomes null
-
-                    const currentTarget = event.currentTarget;
-                    const clientY = event.touches[0].clientY;
-                    const clientX = event.touches[0].clientX;
-
-                    local_touch_press_timer = window.setTimeout(() =>
-                        {
-
-                            is_long_press = true;
-                            UI.connected_user_onmousedown(event, true, clientX, clientY, currentTarget);
-                        },
-                        600, event);
-
-                });
-
-                elements[i].addEventListener("touchend", (event) =>
-                {
-
-                    clearTimeout(local_touch_press_timer); // cancel the pending long press when the touch ends
-
-                    const currentTarget = event.currentTarget;
-                    const clientY = event.changedTouches[0].pageY;
-                    const clientX = event.changedTouches[0].pageX;
-
-                    if (is_long_press == false)
-                    {
-                        UI.connected_user_onmousedown(event, true, clientX, clientY, currentTarget, true);
-                    }
-                });
-
-            }
-            else
-            {
-                elements[i].addEventListener("mousedown", UI.connected_user_onmousedown);
-            }
+            UI.setup_client_row_events(elements[i]);
 
             elements[i].style.backgroundColor = "";
         }
@@ -3024,51 +2844,7 @@ var server_msg = {
 
             for (let i = 0; i < elements.length; i++)
             {
-                if (g_is_client_running_under_touch_device)
-                {
-                    let local_touch_press_timer = null; // for touch devices
-
-                    elements[i].addEventListener("touchstart", (event) =>
-                    {
-
-                        is_long_press = false;
-
-                        // capture the target before the event ends and currentTarget becomes null
-
-                        const currentTarget = event.currentTarget;
-                        const clientY = event.touches[0].clientY;
-                        const clientX = event.touches[0].clientX;
-
-                        local_touch_press_timer = window.setTimeout(() =>
-                            {
-
-                                is_long_press = true;
-                                UI.connected_user_onmousedown(event, true, clientX, clientY, currentTarget);
-                            },
-                            600, event);
-
-                    });
-
-                    elements[i].addEventListener("touchend", (event) =>
-                    {
-
-                        clearTimeout(local_touch_press_timer); // cancel the pending long press when the touch ends
-
-                        const currentTarget = event.currentTarget;
-                        const clientY = event.changedTouches[0].pageY;
-                        const clientX = event.changedTouches[0].pageX;
-
-                        if (is_long_press == false)
-                        {
-                            UI.connected_user_onmousedown(event, true, clientX, clientY, currentTarget, true);
-                        }
-                    });
-
-                }
-                else
-                {
-                    elements[i].addEventListener("mousedown", UI.connected_user_onmousedown);
-                }
+                UI.setup_client_row_events(elements[i]);
             }
 
             if (msg.message.is_streaming_song)

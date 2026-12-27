@@ -808,6 +808,7 @@ function server_settings_tab__refresh_audio_connections_row_visibility()
  */
 function server_settings_tab__apply_server_policy_fields(data)
 {
+    let previous_avatar_upload_allowed = g_server_policy.is_avatar_upload_allowed;
     let previous_is_connection_check_enforced = g_server_policy.is_connection_check_enforced;
     let preference = null;
     let previous_key_policy = keys__channel_key_reuse_policy_signature(g_server_policy);
@@ -842,6 +843,11 @@ function server_settings_tab__apply_server_policy_fields(data)
         {
             g_server_policy[policy_field] = (data[policy_field] == true);
         }
+    }
+
+    if (previous_avatar_upload_allowed !== g_server_policy.is_avatar_upload_allowed)
+    {
+        moderation__refresh_menu_access();
     }
 
     // restart the waiting period when checks are enabled again

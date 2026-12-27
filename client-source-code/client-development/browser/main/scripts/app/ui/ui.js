@@ -14,13 +14,15 @@ var member_list_sync_scheduled = false;
 
 var settings_delete_delegation_wired = false;
 
-var channel_touch_rows = new WeakSet();
+var tree_touch_rows = new WeakSet();
 
-var channel_touch_cancel = null;
+var tree_touch_cancel = null;
 
 var group_icon_picker_target_group_id = null; // group whose icon the currently open picker will change
 
 var channel_icon_picker_target_channel_id = null; // channel whose icon the currently open picker will change (the icon picker is shared between groups and channels)
+
+var theme_menu = null;
 
 var UI = {
 
@@ -661,6 +663,7 @@ var UI = {
         document.getElementById("chat-input-container-send-chat-input").title = CHANNEL_CONTEXT_SEND_WARNING;
         document.getElementById("choose_image_input").disabled = true;
         document.getElementById("choose-file-input").disabled = true;
+        document.getElementById("chat-color-menu").hidePopover?.();
         document.getElementById("color-picker-selector-div").style.display = "none";
         document.getElementById("chat-input-font-size-range").style.display = "none";
         utils__custom_alert(CHANNEL_CONTEXT_SEND_WARNING, "channel-context");
@@ -684,7 +687,10 @@ var UI = {
         // handle desktop clicks and touch activation
         if (event.currentTarget.checked || (g_is_microphone_enabled_on_touch_device == false && g_is_client_running_under_touch_device == true))
         {
-            voice__activate_microphone();
+            if (voice__activate_microphone() === false)
+            {
+                return;
+            }
 
             // continuous mode starts immediately. push to talk waits for the key
             if (g_is_continuous_mic_mode == true && g_is_client_running_under_touch_device == false)
@@ -1185,18 +1191,13 @@ var UI = {
         }
         else
         {
-            let avatar_menu_html = "";
-            if (g_server_policy.is_avatar_upload_allowed == true)
-            {
-                avatar_menu_html = "<label class='context-menu-item' data-action='10' id='custom-file-upload-avatar' for='choose_avatar_input'>set avatar<input id='choose_avatar_input' type='file' accept='.png,.jpg,.jpeg' style='display: none'></label><p class='context-menu-item' data-action='17'>delete avatar</p>";
-            }
-
             contextmenu_useronclick = "<div class=\"channel-list-context-menu\" style=\"top: " + clientY.toString() + "px; left:" + clientX.toString() + "px; \">\n\
                                                 <div class='channel-list-context-menu-background'>\n\
                                                 </div>\n\
                                                 <div class='channel-list-context-menu-items'>\n\
                                                     <p class='context-menu-item' data-action='9'>set username</p>\n\
-                                                    " + avatar_menu_html + "\n\
+                                                    <label class='context-menu-item' data-action='10' id='custom-file-upload-avatar' for='choose_avatar_input'>set avatar<input id='choose_avatar_input' type='file' accept='.png,.jpg,.jpeg' style='display: none' disabled></label>\n\
+                                                    <p class='context-menu-item' data-action='17'>delete avatar</p>\n\
                                                     <p class='context-menu-item' data-action='7'>info</p>\n\
                                                 </div>\n\
                                             </div>";
@@ -1244,16 +1245,12 @@ var UI = {
      */
     contextmenuitem_chat_input_container_onclick: function(event)
     {
-        let action = event.srcElement.getAttribute("data-action");
-
-        g_selected_font = action;
+        const input = document.getElementById("chat-input-container-text-input");
+        input.classList.remove(g_selected_font);
+        g_selected_font = event.currentTarget.dataset.action;
+        input.classList.add(g_selected_font);
         UI.delete_contextmenus();
-        console.log(g_selected_font);
-
-        // this is the correct way to clear classList
-
-        document.getElementById("chat-input-container-text-input").setAttribute("class", "");
-        document.getElementById("chat-input-container-text-input").classList.add(action);
+        input.focus({ preventScroll: true });
     },
 
     /**
@@ -1908,19 +1905,43 @@ var UI = {
     },
 
     /**
-     * @brief opens the channel menu after a stationary touch and keeps it open on release
+     * @brief binds a user row in the channel tree
      *
-     * @param HTMLElement row -> channel row to handle once
+     * @param HTMLElement row -> connected user or music bot
      *
      * @return void
      */
-    setup_channel_touch_events: function(row)
+    setup_client_row_events: function(row)
     {
-        if (channel_touch_rows.has(row))
+        if (row.classList.contains("member-list-client"))
         {
             return;
         }
-        channel_touch_rows.add(row);
+        if (g_is_client_running_under_touch_device)
+        {
+            UI.setup_tree_touch_events(row);
+        }
+        else
+        {
+            row.addEventListener("mousedown", UI.connected_user_onmousedown);
+        }
+    },
+
+    /**
+     * @brief opens the channel or user menu on hold and keeps it open on release
+     *
+     * @param HTMLElement row -> channel or user row
+     *
+     * @return void
+     */
+    setup_tree_touch_events: function(row)
+    {
+        const is_user = row.classList.contains("connected-client");
+        if (tree_touch_rows.has(row))
+        {
+            return;
+        }
+        tree_touch_rows.add(row);
         row.addEventListener("touchstart", function(start_event)
         {
             let timer = null;
@@ -1929,7 +1950,7 @@ var UI = {
             let client_y = 0;
 
             /**
-             * @brief cancels the pending channel long-press timer
+             * @brief cancels the pending hold timer
              *
              * @return void
              */
@@ -1940,7 +1961,7 @@ var UI = {
             }
 
             /**
-             * @brief cancels the channel hold and removes its temporary input listeners
+             * @brief cancels the hold and removes its input listeners
              *
              * @return void
              */
@@ -1954,14 +1975,14 @@ var UI = {
                 document.removeEventListener("scroll", cancel_timer, true);
                 document.removeEventListener("visibilitychange", finish_press);
                 window.removeEventListener("blur", finish_press);
-                if (channel_touch_cancel === finish_press)
+                if (tree_touch_cancel === finish_press)
                 {
-                    channel_touch_cancel = null;
+                    tree_touch_cancel = null;
                 }
             }
 
             /**
-             * @brief cancels the channel hold when the gesture stops being a single touch
+             * @brief cancels the hold when a second finger touches the screen
              *
              * @param TouchEvent event -> current touch contacts
              *
@@ -1976,7 +1997,7 @@ var UI = {
             }
 
             /**
-             * @brief ends the channel hold and prevents its release from clicking a newly opened menu
+             * @brief handles a tap or suppresses the click after a hold
              *
              * @param TouchEvent event -> touch release event
              *
@@ -1986,15 +2007,18 @@ var UI = {
             {
                 if (menu_opened && event.cancelable)
                 {
-                    // prevent the release from clicking the menu that the hold opened
                     event.preventDefault();
+                }
+                else if (is_user && timer !== null && row.isConnected && g_is_authenticated && !g_worker_connection_ended)
+                {
+                    UI.connected_user_onmousedown(start_event, true, client_x, client_y, row, true);
                 }
                 finish_press();
             }
 
-            if (channel_touch_cancel != null)
+            if (tree_touch_cancel != null)
             {
-                channel_touch_cancel();
+                tree_touch_cancel();
             }
             if (start_event.touches.length !== 1)
             {
@@ -2002,7 +2026,7 @@ var UI = {
             }
             client_x = start_event.touches[0].clientX;
             client_y = start_event.touches[0].clientY;
-            channel_touch_cancel = finish_press;
+            tree_touch_cancel = finish_press;
             document.addEventListener("touchstart", cancel_multiple_touches, { capture: true, passive: true });
             document.addEventListener("touchmove", cancel_timer, { capture: true, passive: true });
             document.addEventListener("touchend", end_press, { capture: true, passive: false });
@@ -2012,10 +2036,21 @@ var UI = {
             window.addEventListener("blur", finish_press);
             timer = window.setTimeout(function()
             {
-                let channel_id = parseInt(row.getAttribute("data-channel-id"));
-
                 timer = null;
-                if (!row.isConnected || !g_is_authenticated || g_worker_connection_ended || channel_tree__get_channel_index_in_array_by_channel_id(g_channel_list, channel_id) === -1)
+                if (!row.isConnected || !g_is_authenticated || g_worker_connection_ended)
+                {
+                    finish_press();
+                    return;
+                }
+                if (is_user)
+                {
+                    menu_opened = true;
+                    UI.connected_user_onmousedown(start_event, true, client_x, client_y, row);
+                    return;
+                }
+
+                const channel_id = parseInt(row.getAttribute("data-channel-id"));
+                if (channel_tree__get_channel_index_in_array_by_channel_id(g_channel_list, channel_id) === -1)
                 {
                     finish_press();
                     return;
@@ -2479,7 +2514,7 @@ var UI = {
      */
     resolve_theme_name: function(name)
     {
-        for (const item of document.querySelectorAll(".choose-theme-item[data-previous-names]"))
+        for (const item of theme_menu.querySelectorAll(".choose-theme-item[data-previous-names]"))
         {
             if (item.dataset.previousNames.split(" ").includes(name))
             {
@@ -2498,7 +2533,7 @@ var UI = {
      */
     set_theme_color: function(color)
     {
-        const button = document.getElementById("theme-dark-mode");
+        const button = theme_menu.querySelector("#theme-dark-mode");
         button.hidden = color == null;
         button.setAttribute("aria-checked", String(color === "dark"));
         if (color == null)
@@ -2510,14 +2545,13 @@ var UI = {
     },
 
     /**
-     * @brief enables the chosen stylesheet and updates theme dependent controls
+     * @brief activates the stylesheet and palette before the page is visible
      *
-     * @param string themename -> the theme
-     * @param boolean persist -> false leaves localStorage alone
+     * @param string themename -> saved or requested theme
      *
-     * @return void
+     * @return string -> active theme name
      */
-    apply_theme: function(themename, persist)
+    select_theme_styles: function(themename)
     {
         const original = themename;
         themename = UI.resolve_theme_name(original);
@@ -2529,12 +2563,14 @@ var UI = {
             themename = "default";
         }
 
-        let sheets = document.getElementsByClassName("style-theme-html-element");
-        for (let i = 0; i < sheets.length; i++)
-        {
-            sheets[i].setAttribute("media", "(max-width: 1px)");
-        }
         const sheet = document.getElementById(sheet_id);
+        for (const active of document.querySelectorAll(".style-theme-html-element:not([media])"))
+        {
+            if (active !== sheet)
+            {
+                active.setAttribute("media", "not all");
+            }
+        }
         sheet.removeAttribute("media");
 
         // restore the saved palette before layout
@@ -2549,6 +2585,18 @@ var UI = {
             }
         }
         UI.set_theme_color(color);
+        return themename;
+    },
+
+    /**
+     * @brief updates the controls after the toolbar and chat have loaded
+     *
+     * @param string themename -> active theme name
+     *
+     * @return void
+     */
+    refresh_theme_controls: function(themename)
+    {
         head_menu__apply_layout();
         layout__layout_apply();
         voice__update_microphone_button();
@@ -2557,6 +2605,7 @@ var UI = {
             member_conversations__apply_theme();
         }
         groups__apply_theme_access(themename);
+        channel_tree__refresh_people_counts();
         chat__apply_theme_formatting();
         theme_effects__refresh();
 
@@ -2569,9 +2618,32 @@ var UI = {
             connection__apply_connect_window_mode();
         }
 
-        // maintain the member list mirror only when the theme displays it
+        // open the list for themes with a permanent member column
+        const members = document.getElementById("show-hide-member-list-button");
+        const expanded = getComputedStyle(members).getPropertyValue("--member-list-open").trim() === "1";
+        members.classList.toggle("member-list-shown", expanded);
+        members.setAttribute("aria-expanded", String(expanded));
         UI.refresh_member_list_state();
         UI.refresh_member_list_controls();
+    },
+
+    /**
+     * @brief enables the chosen stylesheet and updates theme dependent controls
+     *
+     * @param string themename -> the theme
+     * @param boolean persist -> false leaves localStorage alone
+     *
+     * @return void
+     */
+    apply_theme: function(themename, persist)
+    {
+        // finish closes before switching styles
+        for (const panel of document.querySelectorAll("[data-window-closing]"))
+        {
+            layout__clear_window_closing(panel);
+        }
+        themename = UI.select_theme_styles(themename);
+        UI.refresh_theme_controls(themename);
 
         // save user theme choices. server defaults pass persist=false
         if (persist !== false)
@@ -3054,7 +3126,7 @@ var UI = {
             return true;
         }
 
-        let theme_items = document.getElementsByClassName("choose-theme-item");
+        let theme_items = theme_menu.getElementsByClassName("choose-theme-item");
         for (let i = 0; i < theme_items.length; i++)
         {
             if (theme_items[i].getAttribute("data-name") === themename)
@@ -4162,7 +4234,11 @@ var UI = {
         {
             // the song is sent through the audio connection of the voice, which exists only while the
             // microphone is on. switch it on as the talk button does, then continue with the same file
-            voice__activate_microphone();
+            if (voice__activate_microphone() === false)
+            {
+                document.getElementById("choose-song-file-input").value = "";
+                return;
+            }
             let waited_ms = 0;
             let timer = setInterval(function()
             {
@@ -4791,20 +4867,6 @@ var UI = {
     },
 
     /**
-     * @brief the color picker: stores g_selected_font_color and paints the swatch and the chat input with it
-     *
-     * @param object event -> the input event
-     *
-     * @return void
-     */
-    color_picker_oninput: function(event)
-    {
-        g_selected_font_color = event.srcElement.value;
-        document.getElementById("color-picker-selector-div").style.backgroundColor = event.srcElement.value;
-        document.getElementById("chat-input-container-text-input").style.color = event.srcElement.value;
-    },
-
-    /**
      * @brief opens the dialog that reveals the local identity: the export button and the raw passphrase
      *
      * @param object event -> the mouse event
@@ -4964,62 +5026,55 @@ var UI = {
     },
 
     /**
-     * @brief opens the font menu above the pointer
+     * @brief opens the font menu in the message field or where the theme allows it
      *
-     * @param object event -> the mouse event
+     * @param MouseEvent event -> the context menu request
      *
      * @return void
      */
-    chat_input_container_on_mousedown: function(event)
+    chat_input_container_on_contextmenu: function(event)
     {
-
-        if (event.which == 1)
+        // some themes reserve the menu for the textarea
+        if (event.target.id !== "chat-input-container-text-input")
         {
-
-        }
-
-        else if (event.which == 3)
-        {
-            // the message field shows the cut, copy and paste menu instead
-            if (main__is_text_field(event.target))
+            if (!event.target.matches("#chat-input-file-input-container, #chat-context-container, .chat-context")
+                || getComputedStyle(event.currentTarget).getPropertyValue("--chat-font-menu-scope").trim() === "textarea")
             {
                 return;
             }
-            event.stopPropagation();
-            UI.delete_contextmenus();
-            console.log("test");
+        }
 
-            let contextmenu_html = "<div class=\"chat-input-container-context-menu\" style=\"top: " + (event.clientY - 130).toString() + "px; left:" + event.clientX.toString() + "px; \">\n\
-                                                <div class='chat-input-container-context-menu-background'>\n\
-                                                </div>\n\
-                                                <div class='chat-input-container-context-menu-items'>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-default'>font: default</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Yellowtail'>font: Yellowtail</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Bruno-Ace-SC'>font: Bruno Ace</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Raleway'>font: Raleway</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Kavoon'>font: Kavoon</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Reenie-Beanie'>font: Reenie Beanie</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Sacramento'>font: Sacramento</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Sofia'>font: Sofia</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Nova-Mono'>font: Nova Mono</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Codystar'>font: Codystar</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Londrina-Outline'>font: Londrina Outline</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Mystery-Quest'>font: Mystery Quest</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Nosifer'>font: Nosifer</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Simonetta'>font: Simonetta</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Hanalei'>font: Hanalei</p>\n\
-                                                    <p class='context-menu-item' data-action='custom-font-usage-Just-Me-Again-Down-Here'>font: Just me</p>\n\
-                                                </div>\n\
-                                            </div>";
+        UI.delete_contextmenus();
+        const menu = document.createElement("div");
+        const background = document.createElement("div");
+        const items = document.createElement("div");
+        menu.className = "chat-input-container-context-menu";
+        background.className = "chat-input-container-context-menu-background";
+        items.className = "chat-input-container-context-menu-items";
+        menu.style.left = utils__position_px(event.clientX);
+        menu.style.top = utils__position_px(event.clientY);
 
-            document.getElementById("contextmenus-container").insertAdjacentHTML("beforeend", contextmenu_html);
+        for (const font of chat_font_names)
+        {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.dataset.action = "custom-font-usage-" + font;
+            item.classList.add("context-menu-item", item.dataset.action);
+            item.setAttribute("aria-pressed", item.dataset.action === g_selected_font ? "true" : "false");
+            item.textContent = font === "default" ? "Default font" : font.replaceAll("-", " ");
+            item.addEventListener("click", UI.contextmenuitem_chat_input_container_onclick);
+            items.appendChild(item);
+        }
 
-            let contextmenu_item_count = document.getElementsByClassName("context-menu-item").length;
+        menu.append(background, items);
+        document.getElementById("contextmenus-container").appendChild(menu);
+        layout__fit_context_menu(menu);
 
-            for (let i = 0; i < contextmenu_item_count; i++)
-            {
-                document.getElementsByClassName("context-menu-item")[i].addEventListener("click", UI.contextmenuitem_chat_input_container_onclick);
-            }
+        // show the selected font
+        const selected = items.querySelector('[aria-pressed="true"]');
+        if (selected)
+        {
+            items.scrollTop = selected.offsetTop - (items.clientHeight - selected.offsetHeight) / 2;
         }
     },
 

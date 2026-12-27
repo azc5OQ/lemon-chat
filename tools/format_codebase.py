@@ -3,7 +3,7 @@
 # There are three rules files in this folder.
 # - .clang-format holds the C, C++ and Java rules of each programmer. Change it to format the code in a personal
 #   style while working. format-codebase.bat (Windows) and format-codebase.sh (Linux, macOS) use it. They ask which
-#   part to format, server-source-code, client-source-code or both.
+#   part to format. Java has its own menu option.
 # - before-commit.clang-format and before-commit.jsbeautifyrc hold the project rules for C, C++ and Java and for
 #   JavaScript and are not to be changed. format-before-commit.bat and format-before-commit.sh use them. They must be
 #   run before every commit. They format the C, C++, Java and JavaScript files that differ from the last commit with
@@ -30,7 +30,9 @@
 #
 # Options
 #   --before-commit              formats the changed C, C++, Java and JavaScript files with the project rules
-#   --target server|client|all   the part to format with own rules, asked when omitted
+#   --target server|client|all   format C and C++ in the selected projects
+#   --target java                format only Java
+#   --target restore-java        undo verified Java formatting in Git and on disk
 #   --check                      lists the files that would change and changes nothing, exit code 1 when any would
 #   --list                       lists the files that would be formatted and ends
 #   --style-file PATH            other own rules than tools/.clang-format
@@ -71,7 +73,8 @@ JS_RULES_IN_GIT = 'tools/before-commit.jsbeautifyrc'
 TARGETS = {'server': ['server-source-code'], 'client': ['client-source-code'], 'all': ['server-source-code', 'client-source-code']}
 SERVER_LIBRARIES = os.path.join(ROOT, 'server-source-code', 'main-server', 'third-party')
 THELDUS_DIRECTORY = os.path.join(SERVER_LIBRARIES, 'theldus-websocket')
-EXTENSIONS = ('.c', '.h', '.cpp', '.hpp', '.java')
+C_EXTENSIONS = ('.c', '.h', '.cpp', '.hpp')
+JAVA_EXTENSIONS = ('.java',)
 JS_EXTENSIONS = ('.js', '.cjs', '.mjs')
 # folders without own source code, which are bundled libraries, build output and downloaded tools. nodejs-mobile-include
 # holds the Node.js headers that the Android client build downloads, vendor the ws library of the Node.js client and
@@ -280,7 +283,7 @@ def ignored_by_git(paths):
     return {os.fsdecode(name) for name in result.stdout.split(b'\0') if name}
 
 
-def source_files(parts, extensions=EXTENSIONS):
+def source_files(parts, extensions):
     """collect project sources and the modified server copy of wsServer"""
     files = []
     for part in parts:
@@ -477,9 +480,87 @@ def format_files(tool, files, formatter, is_check, workers):
     return 1 if errors or (is_check and changed) else 0
 
 
+def java_changes(*options):
+    """read the file modes and blob IDs for each Java change"""
+    diff = git('diff', '--raw', '--no-abbrev', '--no-renames', '-z', *options, '--', '*.java')
+    if diff is None:
+        fail('Cannot check the Java changes in Git. No files were changed.')
+    fields = diff.split(b'\0')
+    return {os.fsdecode(name): record[1:].split() for record, name in zip(fields[::2], fields[1::2])}
+
+
+def restore_java(files, style_file, arguments):
+    """undo a formatter pass only when it reproduces the complete file from the last commit"""
+    head = git('rev-parse', '--verify', 'HEAD')
+    if not head:
+        fail('Undoing Java formatting needs a Git commit. No files were changed.')
+    commit = head.strip().decode('ascii')
+    staged = java_changes('--cached', commit)
+    working = java_changes()
+    program = None
+    matches = {}
+
+    for path in files:
+        name = relative(path)
+        change = staged.get(name) or working.get(name)
+        if not change:
+            continue
+
+        # preserve partial staging and file mode changes
+        old_mode, mode, old_id, _, status = change
+        if status != b'M' or mode not in (b'100644', b'100755') or old_mode != mode or (name in staged and name in working):
+            print('skipped ' + name + ' (other Git changes)')
+            continue
+
+        original = git('cat-file', 'blob', old_id.decode('ascii'))
+        if original is None:
+            fail('Cannot read the committed copy of ' + name + '. No files were changed.')
+        if program is None:
+            program = find_program(arguments.policy or 'ask', False)
+        result = subprocess.run([program, '--style=file:' + style_file, '--assume-filename=' + path],
+                                input=original, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if result.returncode:
+            fail('Cannot verify ' + name + '. No files were changed.\n' + result.stderr.decode('utf-8', 'replace'))
+
+        # require the exact formatter output
+        with open(path, 'rb') as file:
+            current = file.read()
+        if current == original or current != result.stdout or b''.join(original.split()) != b''.join(current.split()):
+            print('skipped ' + name + ' (does not match formatting alone)')
+            continue
+        matches[name] = hashlib.sha256(current).digest()
+        print(name if arguments.list else 'would restore ' + name)
+
+    print(str(len(matches)) + ' Java files match formatting alone.')
+    if arguments.list or arguments.check or not matches:
+        return int(arguments.check and bool(matches))
+    if arguments.target is None:
+        answer = ask('Restore these files and undo their staged formatting? [y/N] ')
+        if (answer or '').lower() not in ('y', 'yes'):
+            print('No files were changed.')
+            return 0
+
+    # check again after the preview
+    if head != git('rev-parse', '--verify', 'HEAD') or staged != java_changes('--cached', commit) or working != java_changes():
+        fail('The Java files or Git index changed during the check. No files were changed.')
+    for name, digest in matches.items():
+        path = os.path.join(ROOT, name)
+        with open(path, 'rb') as file:
+            if is_link(path) or hashlib.sha256(file.read()).digest() != digest:
+                fail(name + ' changed during the check. No files were changed.')
+
+    # restore only the verified paths
+    result = subprocess.run(['git', '-C', ROOT, '--literal-pathspecs', 'restore', '--source=' + commit, '--staged', '--worktree',
+                             '--pathspec-from-file=-', '--pathspec-file-nul'], input=b'\0'.join(os.fsencode(name) for name in matches))
+    if result.returncode:
+        fail('Git could not finish restoring Java formatting. Check git status.')
+    print('Restored ' + str(len(matches)) + ' Java files.')
+    return 0
+
+
 def before_commit(policy, is_check):
     """formats the changed C, C++, Java and JavaScript files with the project rules and the pinned tools, returns the exit code"""
-    c_files = source_files(TARGETS['all'])
+    c_files = source_files(TARGETS['all'], C_EXTENSIONS + JAVA_EXTENSIONS)
     js_files = source_files(TARGETS['all'], JS_EXTENSIONS)
 
     # changed files
@@ -543,8 +624,10 @@ def before_commit(policy, is_check):
 
 def main():
     parser = argparse.ArgumentParser(description='Formats the C, C++, Java and JavaScript sources. Before every commit, run it with --before-commit.')
-    parser.add_argument('--before-commit', action='store_true', help='formats the changed C, C++, Java and JavaScript files with the project rules')
-    parser.add_argument('--target', choices=list(TARGETS), help='the part to format with own rules, asked when omitted')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--before-commit', action='store_true', help='formats the changed C, C++, Java and JavaScript files with the project rules')
+    mode.add_argument('--target', choices=[*TARGETS, 'java', 'restore-java'],
+                      help='server, client and all format C and C++. Select java to format Java or restore-java to undo Java formatting.')
     parser.add_argument('--check', action='store_true', help='lists the files that would change and changes nothing')
     parser.add_argument('--list', action='store_true', help='lists the files that would be formatted and ends')
     parser.add_argument('--style-file', default=OWN_RULES, help='own rules, tools/.clang-format when omitted')
@@ -569,21 +652,27 @@ def main():
     # part to format
     target = arguments.target
     if target is None:
-        print('Which sources should use the rules in tools/.clang-format?')
-        print('1. server-source-code (includes the modified Theldus WebSocket library)')
-        print('2. client-source-code (all client projects)')
-        print('3. both')
+        print('1. Server C and C++ (includes the modified Theldus WebSocket library)')
+        print('2. Client C and C++')
+        print('3. All C and C++ (server and client)')
+        print('4. Format Java only')
+        print('5. Undo Java formatting only (includes staged formatting)')
         while target is None:
-            answer = ask('Choose [1/2/3]: ')
+            answer = ask('Choose [1/2/3/4/5]: ')
             if answer is None:
-                fail('No answer was given. Pass --target server, client or all. No files were changed.')
-            target = {'1': 'server', '2': 'client', '3': 'all'}.get(answer)
+                fail('No answer was given. Pass --target server, client, all, java or restore-java. No files were changed.')
+            target = {'1': 'server', '2': 'client', '3': 'all', '4': 'java', '5': 'restore-java'}.get(answer)
 
     # rules and files
     style_file = os.path.abspath(arguments.style_file)
     if not os.path.isfile(style_file):
         fail('The rules file ' + style_file + ' was not found. No files were changed.')
-    files = source_files(TARGETS[target])
+    if target in ('java', 'restore-java'):
+        files = source_files(TARGETS['all'], JAVA_EXTENSIONS)
+        if target == 'restore-java':
+            return restore_java(files, style_file, arguments)
+    else:
+        files = source_files(TARGETS[target], C_EXTENSIONS)
     if arguments.list:
         for path in files:
             print(relative(path))

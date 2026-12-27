@@ -132,7 +132,7 @@ function start_page__connect_button_onclick()
     {
         // restore the configured autoconnect preference
         g_is_autoconnect_without_user_action_active = true;
-        connection__set_connect_holdback_loader_visible(true);
+        connection__hold_back_connect_page();
         connection__request_connect("button");
     }
 }

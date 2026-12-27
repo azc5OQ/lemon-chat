@@ -90,6 +90,19 @@ function layout__init_window_resize(panel)
 }
 
 /**
+ * @brief removes the temporary display override when a window finishes closing
+ *
+ * @param HTMLElement panel -> window or its background layer
+ *
+ * @return void
+ */
+function layout__clear_window_closing(panel)
+{
+    panel.removeAttribute("data-window-closing");
+    panel.style.removeProperty("--window-closing-display");
+}
+
+/**
  * @brief keeps the window visible for the close animation selected by the theme
  */
 function layout__init_window_closing()
@@ -104,6 +117,12 @@ function layout__init_window_closing()
         {
             panel.style.setProperty("--window-closing-display", display);
             panel.dataset.windowClosing = name;
+
+            // reduced motion can disable animations
+            if (!panel.getAnimations().some(item => item.animationName === name))
+            {
+                layout__clear_window_closing(panel);
+            }
         }
     };
     const observer = new MutationObserver(function(changes)
@@ -124,7 +143,7 @@ function layout__init_window_closing()
             }
             else
             {
-                panel.removeAttribute("data-window-closing");
+                layout__clear_window_closing(panel);
                 previousDisplay.set(panel, getComputedStyle(panel).display);
             }
         }
@@ -148,7 +167,7 @@ function layout__init_window_closing()
         }
         else
         {
-            dialog.removeAttribute("data-window-closing");
+            layout__clear_window_closing(dialog);
         }
     }, true);
     const finish = function(event)
@@ -158,12 +177,12 @@ function layout__init_window_closing()
         {
             return;
         }
-        // a second close can start before the first animation reports its cancellation
-        if (event.type === "animationcancel" && panel.getAnimations().some(item => item.animationName === event.animationName))
+        // ignore events from an earlier close
+        if (panel.getAnimations().some(item => item.animationName === event.animationName && item.playState !== "finished"))
         {
             return;
         }
-        panel.removeAttribute("data-window-closing");
+        layout__clear_window_closing(panel);
     };
     document.addEventListener("animationend", finish);
     document.addEventListener("animationcancel", finish);
@@ -343,7 +362,9 @@ function layout__layout_apply()
     }
 
     let container = document.getElementById("communication-system-container");
-    const sidebar = getComputedStyle(document.body).getPropertyValue("--panel-layout").trim() === "chat-sidebar";
+    const panel_layout = getComputedStyle(document.body).getPropertyValue("--panel-layout").trim();
+    const sidebar = panel_layout === "chat-sidebar";
+    const channels_chat = panel_layout === "channels-chat";
     layout__layout_load_saved_state(sidebar);
     container.toggleAttribute("data-chat-sidebar", sidebar);
 
@@ -376,9 +397,12 @@ function layout__layout_apply()
     }
 
     let order = g_layout.state.order.slice();
-    if (sidebar)
+    if (sidebar || channels_chat)
     {
         order = order.filter(column => column !== "info");
+    }
+    if (sidebar)
+    {
         container.dataset.firstPanel = order[0];
     }
     else
@@ -393,16 +417,14 @@ function layout__layout_apply()
         });
     }
 
-    // preserve space for controls docked in the details column
-    container.toggleAttribute("data-auto-details", !sidebar && g_layout.state.input_col !== "info" && toolbar_column !== "info");
-
-    // the message box shares the width of whichever column it is attached to
+    // keep the saved attachment when returning to a wider layout
+    const input_column = order.includes(g_layout.state.input_col) ? g_layout.state.input_col : "chat";
     let row_a = [],
         row_b = [];
     for (let i = 0; i < order.length; i++)
     {
         let col = order[i];
-        let holds_input = (g_is_chat_hidden == false && g_layout.state.input_col == col);
+        let holds_input = (g_is_chat_hidden == false && input_column == col);
         row_a.push((holds_input && g_layout.state.input_pos == "top") ? "input" : col);
         row_b.push((holds_input && g_layout.state.input_pos == "bottom") ? "input" : col);
     }
@@ -413,14 +435,19 @@ function layout__layout_apply()
         {
             return col === "chat" ? "var(--chat-panel-visible-width)" : "minmax(0, 1fr)";
         }
+        if (channels_chat)
+        {
+            return col === "channels" ? "clamp(min(var(--channel-panel-min-width, 150px), 35%), " + g_layout.state.col_channels + ", 45%)" : "minmax(0, 1fr)";
+        }
         if (col == "channels")
         {
             return "minmax(150px, " + g_layout.state.col_channels + ")";
         }
         if (col == "info")
         {
-            return "var(--details-column, minmax(90px, " + g_layout.state.col_info + "))";
-        } // min 90: collapsing to 0 made the panel look deleted
+            // reserve the saved width even when no user or channel is selected
+            return "minmax(90px, " + g_layout.state.col_info + ")";
+        }
         return "minmax(330px, 1fr)"; // chat soaks up the leftover space
     });
     if (g_is_chat_hidden == true && order.indexOf("channels") != -1)
@@ -500,7 +527,8 @@ function layout__layout_column_drag_start(e, panel_name)
         return;
     }
 
-    let order = g_layout.state.order;
+    // resize only visible neighbours
+    let order = g_layout.state.order.filter(name => g_layout.panels[name].getBoundingClientRect().width > 0);
     let idx = order.indexOf(panel_name);
     if (idx == -1 || idx == 0)
     {

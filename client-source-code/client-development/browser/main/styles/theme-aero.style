@@ -100,21 +100,6 @@
     color: #3d7ac8;
 }
 
-.choose-theme-item
-{
-    padding: 7px 14px;
-    font-size: 13px;
-    color: #7d8fa0;
-    border-radius: 6px;
-    cursor: default;
-}
-
-.choose-theme-item:hover
-{
-    background-color: rgba(61, 122, 200, 0.15) !important;
-    color: #d8e8f0;
-}
-
 .single-channel-collapse-button, .single-channel-expand-button
 {
     border-radius: 4px;
@@ -1213,7 +1198,7 @@ a-toast:hover
     width: 84%;
     max-width: 527px;
     white-space: normal;
-    color: #1a1a1a !important;
+    --chat-default-message-color: #1a1a1a;
 }
 
 #server-settings-tab-groups-container
@@ -1229,81 +1214,6 @@ a-toast:hover
 .local-single-chat-message-content-p:hover
 {
     background: transparent;
-}
-
-.custom-font-usage-Yellowtail
-{
-    font-family: Yellowtail !important;
-}
-
-.custom-font-usage-Bruno-Ace-SC
-{
-    font-family: Bruno Ace SC !important;
-}
-
-.custom-font-usage-Raleway
-{
-    font-family: Raleway !important;
-}
-
-.custom-font-usage-Kavoon
-{
-    font-family: Kavoon !important;
-}
-
-.custom-font-usage-Reenie-Beanie
-{
-    font-family: Reenie Beanie !important;
-}
-
-.custom-font-usage-Sacramento
-{
-    font-family: Sacramento !important;
-}
-
-.custom-font-usage-Sofia
-{
-    font-family: Sofia !important;
-}
-
-.custom-font-usage-Nova-Mono
-{
-    font-family: Nova Mono !important;
-}
-
-.custom-font-usage-Codystar
-{
-    font-family: Codystar !important;
-}
-
-.custom-font-usage-Londrina-Outline
-{
-    font-family: Londrina Outline !important;
-}
-
-.custom-font-usage-Mystery-Quest
-{
-    font-family: Mystery Quest !important;
-}
-
-.custom-font-usage-Nosifer
-{
-    font-family: Nosifer !important;
-}
-
-.custom-font-usage-Simonetta
-{
-    font-family: Simonetta !important;
-}
-
-.custom-font-usage-Hanalei
-{
-    font-family: Hanalei !important;
-}
-
-.custom-font-usage-Just-Me-Again-Down-Here
-{
-    font-family: Just Me Again Down Here !important;
 }
 
 .connected-local-client
@@ -1598,33 +1508,9 @@ a-toast:hover
     background-size: 16px 16px;
 }
 
-#choose-theme-button:hover + #choose-theme-button-list, #choose-theme-button + #choose-theme-button-list:hover
+#choose-theme-button-list:not([data-positioned])
 {
-    display: block;
-}
-
-#choose-theme-button + #choose-theme-button-list > .choose-theme-item:hover
-{
-    display: block;
-    background-color: #f0f0f0;
-}
-
-#choose-theme-button-list
-{
-    background: #ffffff;
-    border: 1px solid rgba(61, 122, 200, 0.18);
-    border-radius: 10px;
-    padding: 4px;
-    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
-    min-width: 110px;
     display: none;
-    position: absolute;
-    z-index: 1;
-    top: 24px;
-    right: 116px;
-    font: 16px sans-serif;
-    font-family: 'Raleway';
-    cursor: default;
 }
 
 .chat-context-selector
@@ -2642,42 +2528,6 @@ body, input, button, textarea, select, p, li, label
     opacity: 1 !important;
 }
 
-.close-button
-{
-    width: 25px !important;
-    height: 21px !important;
-    padding: 3px 3px 0 0 !important;
-    float: right;
-    position: relative;
-    border: none !important;
-    box-shadow: none !important;
-}
-
-.close-button:hover
-{
-    background-color: #c50f1f !important;
-    border: none !important;
-}
-
-.close-button::before
-{
-    content: "\2715";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    text-align: center;
-    line-height: 23px;
-    font-size: 12px;
-    color: #404040 !important;
-}
-
-.close-button:hover::before
-{
-    color: #000000 !important;
-}
-
 #channel-properties-edit, #channel-properties-edit *, #channel-password-enter, #musicbot-management-dialog, #channel-password-enter *, #musicbot-management-dialog *, #admin-password-enter, #admin-password-enter *, #poke-client-enter, #poke-client-enter *, #set-new-username-enter, #set-new-username-enter *, #client-info-container, #client-info-container *, #identity-string-use-container, #identity-string-use-container *, #secret-identity-string-container-enter, #secret-identity-string-container-enter *
 {
     font-family: Arial,  Tahoma, "Segoe UI", sans-serif !important;
@@ -2687,17 +2537,6 @@ body, input, button, textarea, select, p, li, label
 {
     background: #ffffff !important;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28) !important;
-}
-
-#menu-bar-container
-{
-    text-align: right;
-    height: 24px !important;
-    padding: 0 !important;
-    position: relative !important;
-    border-radius: 0 !important;
-    background: #ffffff !important;
-    border-bottom: 1px solid #d0d0d0 !important;
 }
 
 #channel-properties-edit-container, #channel-password-enter-container, #musicbot-management-background-container, #admin-password-enter-container, #poke-client-enter-container, #set-new-username-enter-container, #secret-identity-string-container, #client-info-container, #identity-string-use-container
@@ -2994,9 +2833,18 @@ body, input, button, textarea, select, p, li, label
     --set-button-text: #193047;
     --set-button-border: 1px solid #8d9dac;
     --set-button-border-active: 1px solid #4b82aa;
+    --set-button-hover-bg: linear-gradient(#f6fcff 0%, #e2f3fd 46%, #c5e7f9 47%, #e4f5fe 100%);
+    --set-button-hover-text: #123a58;
+    --set-button-hover-border: 1px solid #3c95ca;
+    --set-button-hover-filter: none;
     --aero-glass: linear-gradient(115deg, rgba(255,255,255,0.56) 0%, rgba(255,255,255,0.1) 23%, rgba(255,255,255,0.28) 28%, rgba(255,255,255,0.05) 44%), linear-gradient(#b9d8f0 0%, #8db9dc 48%, #75a6ce 49%, #a1c7e5 100%);
     --aero-border: #7694ad;
     --aero-selection: linear-gradient(#edf8ff, #cee9fc);
+    --aero-selection-edge: inset 0 0 0 1px #9cc7e4, inset 0 0 0 2px #ffffffb3;
+    --aero-caption-shadow: 0 0 4px #fff, 0 0 8px #fff;
+    --aero-close-height: 22px;
+    --aero-close: linear-gradient(#efb4a9 0%, #db7462 45%, #bd3f2c 46%, #d8836f 100%);
+    --aero-close-hover: linear-gradient(#ffd1b9 0%, #ee8770 45%, #dc4a29 46%, #efad6c 100%);
 }
 
 /* The blue glass belongs around the content; reading areas stay white. */
@@ -3272,7 +3120,7 @@ body, input, button, textarea, select, p, li, label
 #video-stream-sound-choice input[type="button"]:hover,
 #video-stream-popup-footer input[type="button"]:hover
 {
-    background: linear-gradient(#f6fcff 0%, #e2f3fd 46%, #c5e7f9 47%, #e4f5fe 100%) !important;
+    background: var(--set-button-hover-bg) !important;
     color: #123a58 !important;
     border-color: #3c95ca !important;
     box-shadow: inset 0 0 0 1px #ffffff, 0 0 3px rgba(66,161,222,0.45);
@@ -3388,7 +3236,8 @@ input:focus-visible, button:focus-visible, textarea:focus-visible, select:focus-
 .chat-input-container-context-menu,
 .add-group-context-menu,
 .chat-message-context-menu,
-#choose-theme-button-list
+:root #head-menu-left-group .head-menu-dropdown-list,
+:root body > div#choose-theme-button-list[data-positioned]
 {
     background: #f0f0f0 !important;
     border: 1px solid #8c99a5 !important;
@@ -3434,8 +3283,7 @@ input:focus-visible, button:focus-visible, textarea:focus-visible, select:focus-
 .chat-input-container-context-menu-items label,
 .add-group-context-menu-items p,
 .add-group-context-menu-item,
-.chat-message-context-menu-items p,
-.choose-theme-item
+.chat-message-context-menu-items p
 {
     box-sizing: border-box;
     width: 100%;
@@ -3454,12 +3302,62 @@ input:focus-visible, button:focus-visible, textarea:focus-visible, select:focus-
 .add-group-context-menu-items p:hover,
 .add-group-context-menu-item:hover,
 .chat-message-context-menu-items p:hover,
-.choose-theme-item:hover,
-#choose-theme-button + #choose-theme-button-list > .choose-theme-item:hover
+:root #head-menu-left-group .head-menu-dropdown-item:not(.is-disabled, .is-confirming):hover,
+:root #head-menu-left-group .head-menu-dropdown-button:is(:hover, :focus-visible),
+:root #head-menu-left-group .is-open > .head-menu-dropdown-button,
+:root body #choose-theme-button-list > button.choose-theme-item:is(:hover, :focus-visible)
 {
     background: var(--aero-selection) !important;
     color: #17334b !important;
-    box-shadow: inset 0 0 0 1px #9cc7e4, inset 0 0 0 2px rgba(255,255,255,0.7);
+    box-shadow: var(--aero-selection-edge);
+}
+
+/* Only the theme list needs a column for the current choice. */
+:root body > div#choose-theme-button-list[data-positioned]
+{
+    width: min(198px, calc(100vw / var(--ui-display-scale, 1) - 16px));
+    background: linear-gradient(to right, #ecf0f4 26px, #d0d8df 26px 27px, #fff 27px 28px, #f3f5f7 28px) !important;
+}
+
+:root body #choose-theme-button-list > button.choose-theme-item
+{
+    position: relative;
+    min-height: 25px;
+    padding: 3px 9px 3px 31px;
+    font: inherit;
+    line-height: 18px;
+    border-radius: 2px;
+}
+
+:root #choose-theme-button-list > .choose-theme-item[data-name="aero"]::before
+{
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 8px;
+    width: 4px;
+    height: 9px;
+    border: solid #20547c;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-62%) rotate(45deg);
+    pointer-events: none;
+}
+
+:root #head-menu-left-group .head-menu-dropdown-item
+{
+    padding: 4px 10px;
+    line-height: 17px;
+    border-radius: 2px;
+}
+
+@media (pointer: coarse)
+{
+    :root body #choose-theme-button-list > button.choose-theme-item,
+    :root #head-menu-left-group .head-menu-dropdown-item
+    {
+        min-height: 44px;
+        box-sizing: border-box;
+    }
 }
 
 .context-menu-item-disabled,
@@ -3471,7 +3369,8 @@ input:focus-visible, button:focus-visible, textarea:focus-visible, select:focus-
     opacity: 1 !important;
 }
 
-/* Existing dialogs have a glass title bar and a familiar red close button. */
+/* Shared window frame. */
+#client-log-window,
 #server-settings-tab,
 #local-settings-container,
 #channel-properties-edit,
@@ -3571,35 +3470,6 @@ input:focus-visible, button:focus-visible, textarea:focus-visible, select:focus-
     user-select: text;
 }
 
-:is(#identity-string-use-container-enter, #secret-identity-string-container-enter, #local-settings-container) > #menu-bar-container
-{
-    height: 30px !important;
-    padding: 0 10px !important;
-}
-
-:is(#identity-string-use-container-enter, #secret-identity-string-container-enter, #local-settings-container) > #menu-bar-container > :is(.dialog-title, #local-settings-title)
-{
-    font-weight: 400;
-    letter-spacing: 0;
-    text-transform: none;
-    padding-right: 44px;
-}
-
-:is(#identity-string-use-container-enter, #secret-identity-string-container-enter, #local-settings-container) #menu-bar-container > .close-button,
-:is(#groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #video-stream-popup) .groups-titlebar > .close-button
-{
-    top: 0;
-    right: 5px;
-    transform: none;
-    background: linear-gradient(#efb4a9 0%, #db7462 45%, #bd3f2c 46%, #d8836f 100%);
-}
-
-:is(#identity-string-use-container-enter, #secret-identity-string-container-enter, #local-settings-container) #menu-bar-container > .close-button:hover,
-:is(#groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #video-stream-popup) .groups-titlebar > .close-button:hover
-{
-    background: linear-gradient(#ffd1b9 0%, #ee8770 45%, #dc4a29 46%, #efad6c 100%);
-}
-
 #local-settings-container .local-settings-row
 {
     padding: 7px 0;
@@ -3613,66 +3483,117 @@ input:focus-visible, button:focus-visible, textarea:focus-visible, select:focus-
     box-shadow: inset 0 1px 2px rgba(45,66,85,0.1);
 }
 
-#menu-bar-container,
-#local-settings-container div#menu-bar-container,
-#server-settings-tab > #menu-bar-container,
-#video-stream-popup-header
+/* Keep space for the close button on the right. */
+:root #menu-bar-container
+{
+    position: relative;
+    text-align: left;
+    padding: 0 10px !important;
+    height: 30px !important;
+    box-sizing: border-box;
+}
+
+:root #menu-bar-container,
+:root #client-log-titlebar
 {
     background: var(--aero-glass) !important;
     border-radius: 5px 5px 0 0 !important;
     border-bottom: 1px solid #8eabc2 !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95);
+    box-shadow: inset 0 1px #fffffff2;
     color: #17314d;
 }
 
-.dialog-title,
-#local-settings-title,
-#server-settings-tab .dialog-title,
-#video-stream-popup-title
+:root #menu-bar-container > :is(.dialog-title, #local-settings-title),
+:root #client-log-titlebar > strong
 {
+    position: static;
+    margin: 0;
+    padding-right: 44px;
     color: #17314d;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    font-size: 12px;
-    font-weight: 400;
+    font: 400 12px/var(--aero-title-height, 30px) var(--set-font);
     letter-spacing: 0;
     text-transform: none;
-    text-shadow: 0 0 4px #ffffff, 0 0 8px #ffffff;
+    text-shadow: var(--aero-caption-shadow);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.close-button,
-:is(#local-settings-container, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #video-stream-popup) .close-button,
-#server-settings-tab .close-button.close-button,
-#video-stream-popup-close
+#server-settings-tab.server-administration
 {
-    background: linear-gradient(#efb4a9 0%, #db7462 45%, #bd3f2c 46%, #d8836f 100%);
+    --aero-title-height: 36px;
+}
+
+/* Leave the entire close button clickable. */
+:root #server-settings-tab > .window-resize-corner[data-corner="ne"]
+{
+    top: var(--aero-close-height);
+}
+
+:root #menu-bar-container > .close-button,
+:root :is(#local-settings-container, #identity-string-use-container-enter, #secret-identity-string-container-enter) > #menu-bar-container > .close-button
+{
+    position: absolute;
+    top: 0;
+    right: 0;
+    transform: none;
+    cursor: default;
+}
+
+:root :is(#groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #chat-color-menu, #video-stream-popup) > :is(.groups-titlebar, #server-info-header, #chat-color-header, #video-stream-popup-header)
+{
+    min-height: 32px;
+    padding: 0 8px 0 10px;
+}
+
+:root #client-log-window > #client-log-titlebar,
+:root :is(#server-info-header, .groups-titlebar, #video-stream-popup-header):has(> .close-button)
+{
+    padding-right: 0 !important;
+}
+
+:root :is(#menu-bar-container, #server-info-header, #client-log-titlebar, .groups-titlebar, #video-stream-popup-header) > .close-button
+{
+    align-self: flex-start;
+    box-sizing: border-box;
+    background: var(--aero-close) !important;
     border: 1px solid #975345 !important;
     border-top: 0 !important;
-    border-radius: 0 0 3px 3px !important;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.5) !important;
-    color: #ffffff !important;
+    border-radius: 0 5px 0 3px !important;
+    box-shadow: inset 0 0 0 1px #ffffff80 !important;
+    color: #fff !important;
     padding: 0 !important;
-    width: 34px !important;
-    height: 21px !important;
-    font: 13px/21px "Segoe UI", Tahoma, Arial, sans-serif;
+    width: 36px !important;
+    height: var(--aero-close-height) !important;
+    cursor: default;
+}
+
+:root :is(#identity-string-use-container-enter, #secret-identity-string-container-enter) > #menu-bar-container > .close-button::before,
+:root :is(#menu-bar-container, #server-info-header, #client-log-titlebar, .groups-titlebar, #video-stream-popup-header) > .close-button::before
+{
+    content: "\2715";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #fff !important;
+    font: 13px/1 "Segoe UI", sans-serif;
     text-shadow: 0 1px 1px #742b21;
 }
 
-.close-button::before,
-.close-button:hover::before
+:root :is(#menu-bar-container, #server-info-header, #client-log-titlebar, .groups-titlebar, #video-stream-popup-header) > .close-button:is(:hover, :focus-visible)
 {
-    color: #ffffff !important;
-    font-size: 13px;
-    line-height: 20px;
-    text-shadow: 0 1px 1px #742b21;
-}
-
-.close-button:hover,
-:is(#local-settings-container, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #video-stream-popup) .close-button:hover,
-#server-settings-tab .close-button.close-button:hover,
-#video-stream-popup-close:hover
-{
-    background: linear-gradient(#ffd1b9 0%, #ee8770 45%, #dc4a29 46%, #efad6c 100%);
+    background: var(--aero-close-hover) !important;
     box-shadow: inset 0 0 0 1px #ffd9c5, 0 0 7px #e57845 !important;
+}
+
+:root #local-settings-container .local-settings-tab[aria-selected="true"],
+:root #server-settings-tab.server-administration #server-settings-tab-subcontainer .server-settings-tab-li.server-settings-tab-li-selected
+{
+    background: var(--aero-selection);
+    border-color: transparent;
+    box-shadow: var(--aero-selection-edge);
+    color: #143859;
 }
 
 #server-settings-tab-subcontainer
@@ -4000,12 +3921,6 @@ a-toast
 #channel-flatten-toggle-button
 {
     order: 12;
-}
-
-#communication-system-head-menu #choose-theme-button-list
-{
-    right: 4px;
-    top: calc(100% - 3px);
 }
 
 /* This older server-settings icon is white; darken only that icon button. */
@@ -4345,12 +4260,76 @@ a-toast
     color: #193047;
 }
 
+/* Keep the quote and the answer below the sender. */
+:root body:not(.chat-replies-disabled) .single-chat-message-content:has(> .chat-reply-quote)
+{
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+}
+
 :root .chat-reply-quote
 {
-    --reaction-accent: #2b6b98;
-    padding: 5px 8px;
-    border-left: 2px solid #78b4dc;
-    background: linear-gradient(to right, #e5f1fa 0%, #ffffff 90%);
+    width: 100%;
+    margin: 2px 0 5px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #91b3cd;
+    border-radius: 4px;
+    background: #f7fbff;
+    box-shadow: var(--reaction-shadow);
+    color: #233e55;
+}
+
+:root .chat-reply-content
+{
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border: 0;
+}
+
+:root .chat-reply-content strong
+{
+    padding: 2px 8px;
+    border-bottom: 1px solid #b1cde0;
+    background: linear-gradient(#f6fbff, #e1f1fc 48%, #d2e8f8 52%, #e1f2fc);
+    box-shadow: inset 0 1px #fff;
+    color: #20567e;
+    font: 600 12px/18px "Segoe UI", Tahoma, sans-serif;
+    text-shadow: 0 1px #ffffff;
+}
+
+:root .chat-reply-content strong::before
+{
+    content: "\201c";
+    display: inline-block;
+    margin-right: 5px;
+    color: #467eaa;
+    font: bold 22px/12px Georgia, serif;
+    vertical-align: -4px;
+}
+
+:root .chat-reply-content strong::after
+{
+    content: " wrote:";
+    font-weight: 400;
+}
+
+:root .chat-reply-text
+{
+    margin: 5px 9px;
+    opacity: 1;
+}
+
+:root .chat-reply-status
+{
+    margin: 0 9px 5px;
+}
+
+:root .chat-reply-quote:is(:hover, :focus-visible)
+{
+    border-color: #559bc9;
+    box-shadow: inset 0 0 0 1px #fff, 0 0 3px #79bbe780;
 }
 
 :root .single-chat-message
@@ -4410,11 +4389,6 @@ a-toast
     max-width: calc(100% - 50px);
 }
 
-:root .chat-reply-content
-{
-    border-bottom: 0;
-}
-
 :root #chat-reply-preview
 {
     border-color: #8daec4;
@@ -4429,7 +4403,7 @@ a-toast
     color: #ffffff;
 }
 
-:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #video-stream-popup)
+:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #chat-color-menu, #video-stream-popup)
 {
     --groups-radius: 6px;
     --groups-frame: 1px solid #7191aa;
@@ -4439,7 +4413,7 @@ a-toast
     --groups-title-border: 1px solid #8eabc2;
     --groups-title-radius: 5px 5px 0 0;
     --groups-title-shadow: inset 0 1px 0 rgba(255,255,255,0.95);
-    --groups-title-text-shadow: 0 0 4px #ffffff, 0 0 8px #ffffff;
+    --groups-title-text-shadow: var(--aero-caption-shadow);
     --groups-title-weight: 400;
     --groups-title-spacing: 0;
     --groups-option-background: #fff;
@@ -4459,10 +4433,10 @@ a-toast
     min-height: 56px !important;
 }
 
-/* The buttons of the identity windows use white text on the accent colour. This theme gives every .button-1 dark
-   text, which cannot be read on the accent colour. */
 :root :is(#identity-string-use-container-enter, #secret-identity-string-container-enter).identity-dialog .button-1
 {
-    background: var(--set-accent) !important;
-    color: #ffffff !important;
+    background: var(--set-button-bg);
+    border: var(--set-button-border);
+    color: var(--set-button-text);
+    cursor: default;
 }

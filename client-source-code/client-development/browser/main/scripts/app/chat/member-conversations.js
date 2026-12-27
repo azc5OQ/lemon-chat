@@ -24,12 +24,17 @@ function member_conversations__apply_theme()
 {
     // CSS enables these features without coupling the module to particular themes
     let style = getComputedStyle(document.documentElement);
+    const was_active = member_conversations.active;
     member_conversations.active = style.getPropertyValue("--member-conversations").trim() === "1";
     member_conversations.auto_open = style.getPropertyValue("--member-conversations-auto-open").trim() === "1";
     member_conversations.is_room_list_shown = member_conversations.active && style.getPropertyValue("--member-conversations-rooms").trim() === "1";
     member_conversations.is_tab_bar_shown = member_conversations.active && style.getPropertyValue("--member-conversations-tabs").trim() === "1";
     const was_inbox = member_conversations.inbox;
     member_conversations.inbox = member_conversations.is_tab_bar_shown && style.getPropertyValue("--conversation-inbox").trim() === "1";
+    if (was_active !== member_conversations.active)
+    {
+        member_conversations__configure_voice();
+    }
     if (was_inbox !== member_conversations.inbox)
     {
         member_conversations.show_home = member_conversations.inbox;
@@ -208,10 +213,7 @@ function member_conversations__refresh_people()
 
     // a channel without audio gets no talk bar
     document.body.classList.toggle("current-channel-audio-disabled", current_channel != null && current_channel.is_audio_enabled == false);
-    if (member_conversations.inbox)
-    {
-        member_conversations__refresh_voice(current_channel);
-    }
+    member_conversations__refresh_voice(current_channel);
     if (profile != null)
     {
         profile.replaceChildren();
@@ -239,7 +241,7 @@ function member_conversations__refresh_people()
     member_conversations__mark_messages();
 
     // conversation lists use the channel icon as a picker. tabbed layouts keep the header shortcut
-    document.getElementById("member-list-header").innerHTML = member_conversations.is_room_list_shown ? "Chats" : "People &amp; chats<button type='button' id='pocket-channel-switch' aria-haspopup='menu'>Switch channel</button>";
+    document.getElementById("member-list-header").innerHTML = member_conversations.is_room_list_shown ? "Chats" : "Users &amp; chats<button type='button' id='conversation-channel-switch' aria-haspopup='menu'>Switch channel</button>";
     for (let row of body.querySelectorAll(".member-list-client, .member-list-channel"))
     {
         let context_id = "";
@@ -364,6 +366,28 @@ function member_conversations__refresh_people()
     member_conversations__filter_people();
 }
 
+function member_conversations__configure_voice()
+{
+    const controls = document.getElementById("conversation-voice-controls");
+    controls.hidden = !member_conversations.active;
+    const resume = document.getElementById("conversation-resume-voice");
+    resume.hidden = member_conversations.active || !voice_channel_paused;
+    resume.onclick = function()
+    {
+        voice__set_channel_paused(false);
+        resume.hidden = true;
+    };
+    if (controls.hidden)
+    {
+        document.getElementById("conversation-voice-sheet").close();
+    }
+    else if (!controls.dataset.ready)
+    {
+        member_conversations__bind_voice();
+        controls.dataset.ready = "1";
+    }
+}
+
 function member_conversations__bind_voice()
 {
     const sheet = document.getElementById("conversation-voice-sheet");
@@ -401,6 +425,7 @@ function member_conversations__bind_voice()
 
     strip.onclick = function()
     {
+        delete sheet.dataset.microphoneError;
         sheet.showModal();
         refresh();
     };
@@ -408,7 +433,11 @@ function member_conversations__bind_voice()
     {
         sheet.close();
     };
-    sheet.addEventListener("close", release);
+    sheet.addEventListener("close", function()
+    {
+        release();
+        refresh();
+    });
     window.addEventListener("blur", release);
     toggle.onclick = function()
     {
@@ -459,16 +488,16 @@ function member_conversations__bind_voice()
             requesting = true;
             try
             {
-                await voice__activate_microphone();
+                delete sheet.dataset.microphoneError;
+                await voice__activate_microphone(function(message)
+                {
+                    sheet.dataset.microphoneError = message;
+                });
             }
             finally
             {
                 requesting = false;
                 refresh();
-                if (!g_is_microphone_enabled)
-                {
-                    document.getElementById("conversation-voice-status").textContent = "Check your microphone permission and try again.";
-                }
             }
             return;
         }
@@ -492,7 +521,7 @@ function member_conversations__refresh_voice(channel)
 {
     const sheet = document.getElementById("conversation-voice-sheet");
     const strip = document.getElementById("conversation-voice");
-    const available = member_conversations.inbox && g_is_authenticated && channel != null &&
+    const available = member_conversations.active && g_is_authenticated && channel != null &&
         channel.is_audio_enabled !== false && g_server_policy.is_voice_chat_active && !g_is_deep_idle;
     strip.hidden = !available;
     if (!available)
@@ -503,14 +532,17 @@ function member_conversations__refresh_voice(channel)
 
     const participants = member_conversations__channel_participants(channel.channel_id);
     const people = participants.filter(client => !client.is_music_bot);
-    const speaking = people.find(client => client.audio_state === G_AUDIO_STATE.PUSH_TO_TALK_ACTIVE && !client.is_muted_by_local_client && !client.is_ignored_by_local_client);
+    const speaking = people.find(client => Number(client.client_id) !== Number(g_local_client_id) &&
+        client.audio_state === G_AUDIO_STATE.PUSH_TO_TALK_ACTIVE && !client.is_muted_by_local_client && !client.is_ignored_by_local_client);
     const title = channel.name + " voice";
     const count = people.length === 1 ? "1 person" : people.length + " people";
     const connected = audio_transport__ready();
     const live = connected && !voice_channel_paused && g_last_sent_value_microphone_usage === 1;
-    strip.classList.toggle("voice-live", live);
+    // Show microphone feedback once.
+    const show_live = live && !sheet.open;
+    strip.classList.toggle("voice-live", show_live);
     strip.querySelector("strong").textContent = title;
-    strip.querySelector("span").textContent = voice_channel_paused ? "Join voice" : live ? "Mic on" :
+    strip.querySelector("span").textContent = voice_channel_paused ? "Join voice" : show_live ? "Mic on" :
         speaking ? speaking.username + " speaking" : count;
     if (!sheet.open)
     {
@@ -534,6 +566,10 @@ function member_conversations__refresh_voice(channel)
     else if (!allowed)
     {
         status.textContent = "You can listen in this channel.";
+    }
+    else if (!g_is_microphone_enabled && sheet.dataset.microphoneError)
+    {
+        status.textContent = sheet.dataset.microphoneError;
     }
     else
     {
@@ -583,16 +619,8 @@ function member_conversations__configure_inbox()
         files.hidden = !member_conversations.inbox;
         document.getElementById("conversation-attach").hidden = files.hidden;
     }
-    const resume = document.getElementById("conversation-resume-voice");
-    resume.hidden = member_conversations.inbox || !voice_channel_paused;
-    resume.onclick = function()
-    {
-        voice__set_channel_paused(false);
-        resume.hidden = true;
-    };
     if (!member_conversations.inbox)
     {
-        document.getElementById("conversation-voice-sheet").close();
         if (g_is_chat_hidden && g_is_authenticated && !member_conversations.active)
         {
             UI.hide_chat_container();
@@ -632,7 +660,6 @@ function member_conversations__configure_inbox()
         member_conversations__show_tab("channels");
     };
     document.getElementById("conversation-server").onclick = UI.enter_server_settings_onclick;
-    member_conversations__bind_voice();
 }
 
 function member_conversations__update_search(reset = false)
@@ -644,7 +671,7 @@ function member_conversations__update_search(reset = false)
         document.getElementById("member-list-container").scrollTop = 0;
     }
     input.placeholder = member_conversations.inbox ?
-        (document.body.dataset.conversationTab === "people" ? "Search contacts" : "Search chats") : "Search people and channels";
+        (document.body.dataset.conversationTab === "people" ? "Search users" : "Search chats") : "Search people and channels";
     input.setAttribute("aria-label", input.placeholder);
 }
 
@@ -671,7 +698,7 @@ function member_conversations__draft(context)
 function member_conversations__apply_tab_bar()
 {
     let bar = document.getElementById("member-conversations-tabs");
-    let screens = [["people", "People"], ["chat", "Chat"], ["channels", "Channels"], ["me", "Me"]];
+    let screens = [["people", "Users"], ["chat", "Chat"], ["channels", "Channels"], ["me", "Me"]];
 
     // nothing to hide
     if (bar == null && member_conversations.is_tab_bar_shown == false)
@@ -690,7 +717,7 @@ function member_conversations__apply_tab_bar()
         document.getElementById("channel-list-container").addEventListener("click", member_conversations__tree_onclick, true);
     }
 
-    const labels = member_conversations.inbox ? [["chat", "Chats"], ["people", "Contacts"], ["me", "Settings"]] : screens;
+    const labels = member_conversations.inbox ? [["chat", "Chats"], ["people", "Users"], ["me", "Settings"]] : screens;
     if (bar.dataset.layout !== (member_conversations.inbox ? "inbox" : "tabs"))
     {
         bar.dataset.layout = member_conversations.inbox ? "inbox" : "tabs";
@@ -1452,7 +1479,7 @@ function member_conversations__filter_people()
     const empty = document.getElementById("member-conversations-search-empty");
     const contacts = member_conversations.inbox && document.body.dataset.conversationTab === "people";
     empty.hidden = matches !== 0 || (query === "" && !contacts);
-    empty.textContent = contacts ? (query ? "No matching contacts" : "No other contacts yet") :
+    empty.textContent = contacts ? (query ? "No matching users" : "No other users yet") :
         member_conversations.inbox ? "No matching chats" : "No matching people or channels";
 }
 

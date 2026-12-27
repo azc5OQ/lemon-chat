@@ -1261,66 +1261,6 @@ a-toast:hover {
     min-width: max-content;
 }
 
-.custom-font-usage-Yellowtail {
-    font-family: Yellowtail !important;
-}
-
-.custom-font-usage-Bruno-Ace-SC {
-    font-family: Bruno Ace SC !important;
-}
-
-.custom-font-usage-Raleway {
-    font-family: Raleway !important;
-}
-
-.custom-font-usage-Kavoon {
-    font-family: Kavoon !important;
-}
-
-.custom-font-usage-Reenie-Beanie {
-    font-family: Reenie Beanie !important;
-}
-
-.custom-font-usage-Sacramento {
-    font-family: Sacramento !important;
-}
-
-.custom-font-usage-Sofia {
-    font-family: Sofia !important;
-}
-
-.custom-font-usage-Nova-Mono {
-    font-family: Nova Mono !important;
-}
-
-.custom-font-usage-Codystar {
-    font-family: Codystar !important;
-}
-
-.custom-font-usage-Londrina-Outline {
-    font-family: Londrina Outline !important;
-}
-
-.custom-font-usage-Mystery-Quest {
-    font-family: Mystery Quest !important;
-}
-
-.custom-font-usage-Nosifer {
-    font-family: Nosifer !important;
-}
-
-.custom-font-usage-Simonetta {
-    font-family: Simonetta !important;
-}
-
-.custom-font-usage-Hanalei {
-    font-family: Hanalei !important;
-}
-
-.custom-font-usage-Just-Me-Again-Down-Here {
-    font-family: Just Me Again Down Here !important;
-}
-
 .connected-local-client:hover {
     background-color: #333030;
 }
@@ -2394,7 +2334,7 @@ a-toast:hover {
     font-family: var(--reaction-font);
 }
 
-:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #video-stream-popup)
+:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #chat-color-menu, #video-stream-popup)
 {
     --groups-radius: 8px;
     --groups-title-background: #36393f;

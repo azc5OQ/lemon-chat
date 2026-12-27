@@ -1411,6 +1411,13 @@ function dispatch__mainthread_onmessage_impl(e)
         utils__custom_log("[send-out] worker produced " + (e.data.data_to_be_sent_over_websocket || "").length + " chars for the socket");
         connection__websocket_worker_send(e.data.data_to_be_sent_over_websocket);
     }
+    else if (e.data.type == "data_processing_worker__chat_picture_progress")
+    {
+        if (picture_preparation != null && picture_preparation.operation_id === e.data.operation_id)
+        {
+            chat__show_upload_progress("Preparing image", e.data.percent);
+        }
+    }
     else if (e.data.type == "data_processing_worker__direct_chat_picture_to_be_uploaded_by_parts")
     {
         if (!chat__picture_preparation_succeeded(e.data.extra_data))

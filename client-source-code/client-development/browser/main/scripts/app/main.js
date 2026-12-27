@@ -34,7 +34,7 @@ function main__apply_startup_theme()
     {
         theme = saved_theme;
     }
-    UI.apply_theme(theme, false);
+    UI.select_theme_styles(theme);
 }
 
 // starts the browser client and exports the Node API
@@ -245,29 +245,6 @@ function main__show_hide_member_list_button_onclick(event)
 }
 
 /**
- * @brief closes the member panel when its page overlay is pressed
- *
- * @param object event -> the click event of the page element (#communication-system-container)
- *
- * @return void
- */
-function main__member_list_blurred_page_onclick(event)
-{
-    // only the blurred layer
-    if (event.target !== event.currentTarget)
-    {
-        return;
-    }
-
-    // hide the list
-    const button = document.getElementById("show-hide-member-list-button");
-    if (button.classList.contains("member-list-shown"))
-    {
-        button.click();
-    }
-}
-
-/**
  * @brief updates the conversation dropdown from the open tabs and selected chat
  *
  * @return void
@@ -438,28 +415,6 @@ function main__tree_mouse_on_touch_device(event)
 }
 
 /**
- * @brief checks whether an element is a field the user types text into: a textarea, an editable element or an input
- *        that takes text. A right-click there keeps the menu of the browser with cut, copy and paste
- *
- * @param object element -> the element under the pointer
- *
- * @return boolean true for a text field
- */
-function main__is_text_field(element)
-{
-    // element kind
-    if (element == null || element.nodeType !== 1)
-    {
-        return false;
-    }
-    if (element.isContentEditable || element.tagName === "TEXTAREA")
-    {
-        return true;
-    }
-    return element.tagName === "INPUT" && ["", "text", "search", "url", "email", "password", "number", "tel"].includes(element.type);
-}
-
-/**
  * @brief applies the local setting for a custom theme cursor
  *
  * @return void
@@ -481,22 +436,14 @@ function main__apply_custom_cursor_setting()
  */
 async function main__window_onload()
 {
-    if (typeof Android !== 'undefined')
-    {
-        g_is_running_in_android_webview = true;
-        g_is_client_running_under_touch_device = true;
-        g_is_autoconnect_without_user_action_active = false;
-        g_are_server_details_predefined = false;
-    }
-
-    // use platform detection with the Android WebView override
-    if (utils__detect_touch_device() == true)
-    {
-        g_is_client_running_under_touch_device = true;
-    }
+    document.getElementById("choose-theme-button").after(theme_menu);
+    document.getElementById("theme-menu-template").remove();
 
     if (g_is_running_in_android_webview == true)
     {
+        g_is_autoconnect_without_user_action_active = false;
+        g_are_server_details_predefined = false;
+
         // Android provides its own connection settings screen
         document.getElementById("add-key-button").style.visibility = "hidden";
         document.getElementById("connect-form-grid").style.visibility = "hidden";
@@ -616,7 +563,7 @@ async function main__window_onload()
                 else if (event.key == "Escape")
                 {
                     UI.delete_contextmenus(true);
-                    let chooser = document.querySelector(".member-conversations-channel-switch") || document.getElementById("pocket-channel-switch");
+                    let chooser = document.querySelector(".member-conversations-channel-switch") || document.getElementById("conversation-channel-switch");
                     if (chooser != null)
                     {
                         chooser.focus();
@@ -1191,7 +1138,7 @@ async function main__window_onload()
         {
             return;
         }
-        if (button.id == "pocket-channel-switch")
+        if (button.id == "conversation-channel-switch")
         {
             let rect = button.getBoundingClientRect();
             member_list_show_channel_switch_menu(8, rect.bottom + 4);
@@ -1446,7 +1393,6 @@ async function main__window_onload()
         UI.hide_chat_container();
     };
     document.getElementById("show-hide-member-list-button").onclick = main__show_hide_member_list_button_onclick;
-    document.getElementById("communication-system-container").addEventListener("click", main__member_list_blurred_page_onclick);
     document.getElementById("chat-context-select").onchange = main__chat_context_select_onchange;
     document.getElementById("chat-context-select-close").onclick = main__chat_context_select_close_onclick;
     new MutationObserver(main__refresh_chat_context_select).observe(document.getElementById("chat-context-selectors-container"), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["style"] });
@@ -1511,6 +1457,15 @@ async function main__window_onload()
     document.getElementById("identity-string-use-confirm-button").onclick = UI.identity_string_use_confirm_button;
     document.getElementById("close-button-poke-client").onclick = UI.close_button_poke_client_onclick;
     document.getElementById("close-button-client-info").onclick = UI.close_button_client_info_onclick;
+    document.getElementById("server-info-dialog").onkeydown = function(event)
+    {
+        if (event.key === "Escape" && !event.defaultPrevented)
+        {
+            event.preventDefault();
+            event.stopPropagation();
+            this.close();
+        }
+    };
     document.getElementById("server-info-close-button").onclick = function()
     {
         document.getElementById("server-info-dialog").close();
@@ -1544,8 +1499,9 @@ async function main__window_onload()
         }
     };
     document.getElementById("set-new-username-send-button").onclick = UI.set_new_username_send_button_onclick;
-    document.getElementById("chat-input-file-input-container").onmousedown = UI.chat_input_container_on_mousedown;
-    document.getElementById("color-picker-input").addEventListener("input", UI.color_picker_oninput);
+    document.getElementById("chat-input-file-input-container").addEventListener("contextmenu", UI.chat_input_container_on_contextmenu);
+    document.getElementById("chat-context-container").addEventListener("contextmenu", UI.chat_input_container_on_contextmenu);
+    chat_color__setup();
     document.getElementById("chat-input-font-size-range").addEventListener("input", UI.chat_input_font_size_range_oninput);
     document.getElementById("hide-show-flags-button").onclick = UI.hide_show_flags_button_onclick;
     document.getElementById("microphone-always-broadcasting-audio-button").onclick = UI.activate_continous_audio_broadcast_onclick;
@@ -1594,7 +1550,7 @@ async function main__window_onload()
 
         if (panel.style.display === "none")
         {
-            panel.classList.remove("closing");
+            layout__clear_window_closing(panel);
             panel.style.position = "";
             panel.style.margin = "";
             panel.style.left = "";
@@ -1621,30 +1577,19 @@ async function main__window_onload()
         }
     };
 
-    // wait for the closing animation before hiding the panel
     /**
-     * @brief hides local settings after its closing animation
+     * @brief hides local settings and restores focus to the toolbar
      *
      * @return void
      */
     function close_local_settings()
     {
-        let panel = document.getElementById("local-settings-container");
-        if (panel.classList.contains("closing"))
-        {
-            return;
-        }
+        const panel = document.getElementById("local-settings-container");
         if (panel.contains(document.activeElement))
         {
             document.getElementById("local-settings-button").focus({ preventScroll: true });
         }
-        panel.classList.add("closing");
-
-        window.setTimeout(function()
-        {
-            panel.style.display = "none";
-            panel.classList.remove("closing");
-        }, 200);
+        panel.style.display = "none";
     }
 
     // show the same voice mode in the dropdown and touch controls
@@ -2119,15 +2064,6 @@ async function main__window_onload()
     document.getElementById("musicbot-management-background-container-upload-button-confirm").onclick = UI.musicbot_management_confirm_upload_button_onclick;
 
     document.querySelector("a-toast").onclick = UI.a_toast_onclick;
-    document.addEventListener("contextmenu", e =>
-    {
-        // text fields keep the menu of the browser with cut, copy and paste
-        if (main__is_text_field(e.target))
-        {
-            return;
-        }
-        e.preventDefault();
-    });
 
     if (g_is_client_running_under_touch_device)
     {
@@ -2448,23 +2384,7 @@ async function main__window_onload()
         type: "init"
     });
 
-    // apply configured styles and the default theme
-
-    for (let i = 0; i < document.getElementsByClassName("style-theme-html-element").length; i++)
-    {
-        document.getElementsByClassName("style-theme-html-element")[i].setAttribute("media", "max-width: 1px");
-    }
-
-    if (g_is_client_running_under_touch_device)
-    {
-        document.getElementById("style-theme-default-mobile").removeAttribute("media"); // set default theme
-    }
-    else
-    {
-        document.getElementById("style-theme-default").removeAttribute("media"); // set default theme
-    }
-
-    main__apply_startup_theme();
+    UI.refresh_theme_controls(connection__current_theme_name());
 
     // apply Android mode after restoring the theme
     main__apply_theme_for_app_mode();
@@ -2549,7 +2469,7 @@ async function main__window_onload()
         connection__request_connect("settings");
     }
 
-    // start the connect screen reveal deadline and apply its themed background
+    // show the spinner until the connection finishes or the form opens
     connection__set_connect_holdback_loader_visible(true);
     g_connect_holdback_started = new Date().valueOf();
     g_connect_holdback_deadline = g_connect_holdback_started + 2500;
@@ -2569,6 +2489,24 @@ async function main__window_onload()
 
 if (typeof window !== 'undefined')
 {
+    // keep the client's menus available
+    window.addEventListener("contextmenu", function(event)
+    {
+        event.preventDefault();
+    }, true);
+
+    // choose styles before parsing the body
+    if (G_HAS_DOM)
+    {
+        g_is_running_in_android_webview = typeof Android !== "undefined";
+        g_is_client_running_under_touch_device = g_is_running_in_android_webview || utils__detect_touch_device();
+        theme_menu = document.getElementById("theme-menu-template").content.firstElementChild;
+        main__apply_startup_theme();
+
+        // show the toolbar while images and fonts load
+        document.addEventListener("DOMContentLoaded", head_menu__apply_layout, { once: true });
+    }
+
     window.onload = main__window_onload;
 }
 

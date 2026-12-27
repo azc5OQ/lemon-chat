@@ -163,8 +163,8 @@ html
     cursor: default !important;
 }
 
-:root :is(#menu-bar-container, .groups-titlebar, #server-info-header, #video-stream-popup-header),
-:root :is(#menu-bar-container, .groups-titlebar, #server-info-header, #video-stream-popup-header) > :is(.dialog-title, h2, strong, #video-stream-popup-title)
+:root :is(#menu-bar-container, .groups-titlebar, #server-info-header, #chat-color-header, #video-stream-popup-header),
+:root :is(#menu-bar-container, .groups-titlebar, #server-info-header, #chat-color-header, #video-stream-popup-header) > :is(.dialog-title, h2, strong, #video-stream-popup-title)
 {
     cursor: default;
 }
@@ -1173,10 +1173,19 @@ html
     background: var(--set-accent, #5a8cff);
     transition: width 0.15s ease;
 }
-#upload-progress-text {
-    margin: 6px 0 0 0;
+#upload-progress-text
+{
+    margin: 6px 0 0;
     text-align: right;
-    color: var(--set-muted, rgba(255, 255, 255, 0.45));
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+}
+
+a-toast[data-alert-owner="microphone"],
+#conversation-voice-status
+{
+    white-space: pre-line;
+    overflow-wrap: anywhere;
 }
 
 /* Center alerts using theme colors. :where() lets theme rules override these defaults. */
@@ -1225,6 +1234,289 @@ html
 #contextmenus-container
 {
     z-index: 4;
+}
+
+/* Keep the font list above the message controls and phone navigation. */
+#contextmenus-container:has(> .chat-input-container-context-menu)
+{
+    z-index: 61;
+}
+
+#contextmenus-container .chat-input-container-context-menu
+{
+    position: fixed;
+    width: min(254px, calc(100vw / var(--ui-display-scale, 1) - 32px));
+    height: auto;
+}
+
+#contextmenus-container .chat-input-container-context-menu-items
+{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    max-height: min(var(--font-list-height, 348px), calc(100dvh / var(--ui-display-scale, 1) - 32px));
+    padding: 4px;
+    background-image: none;
+    scrollbar-width: thin;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+:root:has(:is(#style-theme-default, #style-theme-default-mobile, #style-theme-mono, #style-theme-simple):not([media])) .chat-input-container-context-menu-background
+{
+    opacity: 1;
+    background: var(--reaction-panel);
+    box-shadow: 0 0 0 1px var(--reaction-border), 0 3px 9px #0003;
+}
+
+:root:has(:is(#style-theme-mono, #style-theme-simple):not([media])) .chat-input-container-context-menu
+{
+    --font-list-height: 360px;
+}
+
+:root:has(:is(#style-theme-default, #style-theme-default-mobile, #style-theme-ozone, #style-theme-termix, #style-theme-bluebell):not([media])) .chat-input-container-context-menu
+{
+    --font-row-background: linear-gradient(to bottom, rgb(255 255 255 / 6%), rgb(0 0 0 / 8%));
+}
+
+:root:has(:is(#style-theme-hybrid, #style-theme-hybrid-v2, #style-theme-aero):not([media])) .chat-input-container-context-menu
+{
+    --font-row-divider: inset 0 1px color-mix(in srgb, var(--reaction-border) 52%, transparent);
+}
+
+#contextmenus-container .chat-input-container-context-menu-items > button.context-menu-item
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 100%;
+    height: 34px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: var(--font-row-background, transparent);
+    color: var(--reaction-text);
+    font: var(--font-sample-size, 16px)/1.2 var(--reaction-font, sans-serif);
+    text-align: left;
+    white-space: nowrap;
+    box-shadow: none;
+    cursor: default;
+}
+
+/* Keep fine strokes readable at menu size. */
+.chat-input-container-context-menu-items :is(.custom-font-usage-Reenie-Beanie, .custom-font-usage-Sacramento, .custom-font-usage-Just-Me-Again-Down-Here)
+{
+    --font-sample-size: 20px;
+}
+
+.chat-input-container-context-menu-items :is(.custom-font-usage-Codystar, .custom-font-usage-Londrina-Outline, .custom-font-usage-Hanalei)
+{
+    --font-sample-size: 18px;
+    -webkit-text-stroke: 0.45px currentColor;
+}
+
+#contextmenus-container .chat-input-container-context-menu-items > button + button.context-menu-item
+{
+    box-shadow: var(--font-row-divider, none);
+}
+
+#contextmenus-container .chat-input-container-context-menu-items > button.context-menu-item:is(:hover, :focus-visible)
+{
+    background: var(--reaction-selected);
+    border-color: var(--reaction-border);
+}
+
+#contextmenus-container .chat-input-container-context-menu-items > button[aria-pressed="true"]::after
+{
+    content: "";
+    flex: none;
+    width: 5px;
+    height: 10px;
+    margin: 0 4px 3px 8px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* shared message color palette */
+#color-picker-selector-div
+{
+    box-sizing: border-box;
+    appearance: none;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    cursor: pointer;
+}
+
+#chat-color-menu
+{
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: min(266px, calc(100vw / var(--ui-display-scale, 1) - 16px));
+    max-height: calc(100dvh / var(--ui-display-scale, 1) - 16px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: 0;
+    color: var(--set-text, #e8e8e8);
+    background: var(--set-panel, #2f3136);
+    border: 1px solid var(--set-border, #788393);
+    border-radius: var(--groups-radius, var(--set-radius, 5px));
+    box-shadow: 0 6px 20px #0004, 0 1px 3px #0002;
+    font: 13px/1.35 var(--set-font, sans-serif);
+    text-align: left;
+}
+
+#chat-color-body
+{
+    padding: 12px;
+}
+
+#chat-color-body :is(button, input)
+{
+    position: static;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 0;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    color: inherit;
+}
+
+#chat-color-body button
+{
+    cursor: pointer;
+}
+
+#chat-color-menu :focus-visible,
+#color-picker-selector-div:focus-visible
+{
+    outline: 2px solid var(--set-accent, #719aff);
+    outline-offset: 2px;
+}
+
+#chat-color-custom
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+#chat-color-area
+{
+    position: relative;
+    height: clamp(68px, 12vh, 108px);
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px #0002;
+    background: linear-gradient(transparent, black), linear-gradient(to right, white, hsl(var(--hue) 100% 50%));
+    cursor: crosshair;
+    touch-action: none;
+}
+
+#chat-color-area::after
+{
+    content: "";
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: 9px;
+    height: 9px;
+    transform: translate(-50%, -50%);
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #0008;
+    pointer-events: none;
+}
+
+#chat-color-menu #chat-color-hue
+{
+    display: block;
+    appearance: none;
+    width: 100%;
+    height: 26px;
+    margin: 7px 0;
+    background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red) center / 100% 10px no-repeat;
+    cursor: pointer;
+}
+
+#chat-color-hue::-webkit-slider-thumb
+{
+    appearance: none;
+    width: 10px;
+    height: 19px;
+    border-radius: 3px;
+    background: white;
+    box-shadow: 0 1px 4px #0009;
+}
+
+#chat-color-hue::-moz-range-thumb
+{
+    width: 10px;
+    height: 19px;
+    border-radius: 3px;
+    background: white;
+    box-shadow: 0 1px 4px #0009;
+}
+
+#chat-color-custom::before
+{
+    content: "";
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--chat-color);
+    border: 1px solid #80808066;
+}
+
+#chat-color-custom #color-picker-input
+{
+    flex: 1;
+    padding-inline: 8px;
+    background: var(--set-field, #171c24);
+    color: var(--set-text, white);
+    border: 1px solid var(--set-border, #788393);
+    border-radius: var(--set-radius, 4px);
+    font: 13px/1.2 Consolas, monospace;
+    user-select: text;
+}
+
+#chat-color-custom #chat-color-apply
+{
+    padding: 0 14px;
+    color: var(--set-button-text, var(--set-accent-text, #fff));
+    background: var(--set-button-bg, var(--set-accent, #346cb5));
+    border: var(--set-button-border, 1px solid transparent);
+    border-radius: var(--set-radius, 4px);
+}
+
+#chat-color-apply:disabled
+{
+    opacity: 0.45;
+}
+
+@media (pointer: coarse)
+{
+    #chat-color-body :is(button, #color-picker-input)
+    {
+        height: 36px;
+    }
+
+    #chat-color-custom #color-picker-input
+    {
+        font-size: 16px;
+    }
 }
 
 /* Mark the layout button and movable panels using the selected theme's colors. */
@@ -1533,13 +1825,13 @@ body[data-layout-edit="1"] #communication-system-container > .layout-dragging
     }
 }
 
-/* Align song titles after the same minimum name width in local and remote rows. Cap that minimum at 30% on narrow rows. Pocket and Bluebell use their own layouts. */
-:root:not(:has(:is(#style-theme-bluebell, #style-theme-pocket):not([media]))) body:not(.server-audio-disabled) :is(#channel-list-container, #idle-clients-container) .connected-client:has(> .marquee-music-playing-container[style*="inline-block"]) > .connected-client-p
+/* Align song titles after the same minimum name width in local and remote rows. Cap that minimum at 30% on narrow rows. Bluebell uses its own layout. */
+:root:not(:has(#style-theme-bluebell:not([media]))) body:not(.server-audio-disabled) :is(#channel-list-container, #idle-clients-container) .connected-client:has(> .marquee-music-playing-container[style*="inline-block"]) > .connected-client-p
 {
     min-width: min(var(--tree-own-name-width, 80px), 30%);
 }
 
-:root:not(:has(:is(#style-theme-bluebell, #style-theme-pocket):not([media]))) body:not(.server-audio-disabled) :is(#channel-list-container, #idle-clients-container) .connected-client:has(> .marquee-music-playing-container[style*="inline-block"]) > #connected-local-client-input
+:root:not(:has(#style-theme-bluebell:not([media]))) body:not(.server-audio-disabled) :is(#channel-list-container, #idle-clients-container) .connected-client:has(> .marquee-music-playing-container[style*="inline-block"]) > #connected-local-client-input
 {
     width: min(var(--tree-own-name-width, 80px), 30%);
     min-width: min(var(--tree-own-name-width, 80px), 30%);
@@ -1858,11 +2150,6 @@ body.hide-country-flags .connected-client-country-flag,
     display: none;
 }
 
-#pocket-speakers[hidden]
-{
-    display: none !important;
-}
-
 /* member-list channel captions + current-channel circle hidden by default, because these
    strip decorations only make sense in the theme that shows the member strip (bluebell), which unhides them */
 .member-list-client-channel,
@@ -2062,7 +2349,7 @@ body.hide-country-flags .connected-client-country-flag,
 /* The local settings window lies inside the head menu, which is a stacking layer at level 30. The floating
    microphone button (32) and the Android settings button (31) lie outside that layer and were drawn over the
    open window. While the window is open, the head menu is raised above them. */
-#communication-system-head-menu:has(> #local-settings-container:not([style*="display: none"]))
+#communication-system-head-menu:has(> #local-settings-container:is(:not([style*="display: none"]), [data-window-closing]))
 {
     z-index: 45 !important;
 }
@@ -2316,6 +2603,22 @@ body.hide-country-flags .connected-client-country-flag,
     overflow-wrap: anywhere;
 }
 
+@media (any-pointer: coarse) and (not (any-pointer: fine))
+{
+    #local-settings-container .local-settings-row:has(#local-settings-custom-cursor)
+    {
+        display: none !important;
+    }
+}
+
+#local-settings-container .local-settings-subheading
+{
+    margin: 18px 16px 8px;
+    color: var(--set-text, inherit);
+    font: 600 13px/1.4 var(--set-font, sans-serif);
+    text-align: left;
+}
+
 #local-settings-container .local-settings-section-title
 {
     margin: 6px 16px 16px;
@@ -2465,14 +2768,6 @@ body.hide-country-flags .connected-client-country-flag,
     transform: translateY(-50%);
 }
 
-div#local-settings-container.closing {
-    animation: local-settings-fade-out 0.2s ease forwards;
-}
-
-@keyframes local-settings-fade-out {
-    from { opacity: 1; transform: none; }
-    to { opacity: 0; transform: translateY(14px); }
-}
 /* channel unread-count badge hidden by default, because only a theme that draws it
    (bluebell) opts back in with a higher-specificity !important rule */
 .single-channel-unread-number {
@@ -4402,7 +4697,7 @@ body.server-audio-disabled .client-audio-state[data-has-avatar="1"]
     margin-left: var(--channel-marks-gutter, 0px);
 }
 
-/* Show channel counts and up to three avatars when the local setting is enabled. JavaScript supplies the count and pictures. */
+/* Phone themes can show photos beside the count. */
 #channel-list-container .single-channel > .single-channel-people
 {
     display: none;
@@ -4420,26 +4715,15 @@ body.server-audio-disabled .client-audio-state[data-has-avatar="1"]
     box-sizing: border-box;
     width: var(--tree-icon-size, 16px);
     height: var(--tree-icon-size, 16px);
-    margin-left: -5px;
-    overflow: hidden;
-    border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+    margin-right: 3px;
     border-radius: 50%;
-    background: center / cover no-repeat color-mix(in srgb, currentColor 22%, transparent);
-    font-size: 9px;
-    line-height: calc(var(--tree-icon-size, 16px) - 2px);
-    text-align: center;
-    text-transform: uppercase;
-}
-
-#channel-list-container .single-channel-people-picture:first-child
-{
-    margin-left: 0;
+    object-fit: cover;
 }
 
 #channel-list-container .single-channel-people-count
 {
-    margin-left: 4px;
-    opacity: 0.8;
+    padding: 0 2px;
+    font-variant-numeric: tabular-nums;
 }
 
 body.show-channel-people-in-channel-list #channel-list-container .single-channel > .single-channel-people
@@ -4964,17 +5248,6 @@ body.hide-mobile-microphone-button #microphone-push-to-talk-button-touch-device
     flex: 0 0 auto;
 }
 
-/* Expand chat until the user opens a description, profile or member list. */
-body:not([data-layout-edit="1"]) #communication-system-container[data-auto-details]:not(:has(#show-hide-member-list-button.member-list-shown)):not(:has(#current-client-description[style*="display: block"] #current-client-description-client-name:not(:empty))):not(:has(#root-server-info, .channel-description-text:not(:empty)))
-{
-    --details-column: 0px;
-
-    & #space-devider-42
-    {
-        display: none;
-    }
-}
-
 #space-devider-42 #current-client-description:has(#current-client-description-client-name:empty)
 {
     display: none;
@@ -4988,11 +5261,14 @@ body:not([data-layout-edit="1"]) #communication-system-container[data-auto-detai
     box-sizing: border-box;
 }
 
-:root:has(:is(#style-theme-hybrid, #style-theme-hybrid-v2, #style-theme-aero):not([media])) #container-2 #connect-window-close-button
+@media (pointer: coarse)
 {
-    min-width: 30px;
-    min-height: 28px;
-    background-position: center;
+    :root:has(:is(#style-theme-hybrid, #style-theme-hybrid-v2, #style-theme-aero):not([media])) #container-2 #connect-window-close-button
+    {
+        min-width: 30px;
+        min-height: 28px;
+        background-position: center;
+    }
 }
 
 :root #contextmenus-container .channel-list-context-menu > .channel-list-context-menu-items

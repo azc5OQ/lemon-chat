@@ -1,39 +1,23 @@
-/* Shared conversation and people layouts for Mono, Pocket and Simple. Theme variables supply the accent colors. */
+/* Shared conversation and people layouts for Mono and Simple. Theme variables supply the accent colors. */
 :root
 {
     --phone-accent: var(--mono-text);
     --phone-accent-soft: var(--mono-surface);
     --phone-accent-text: var(--mono-inverse);
-    /* The channel picture opens the picker; Pocket uses its Channels screen. */
     --member-conversations-rooms: 1;
     --phone-bar-buttons: 88px;
-    /* the microphone of the talk button and the arrow of the Send button, each in a dark and in a light colour;
-       a theme with a light accent colour picks the dark ones */
-    --phone-microphone-dark: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2319191c%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%228%22%20y%3D%222%22%20width%3D%228%22%20height%3D%2213%22%20rx%3D%224%22%2F%3E%3Cpath%20d%3D%22M5%2010v2a7%207%200%200%200%2014%200v-2M12%2019v3M8%2022h8%22%2F%3E%3C%2Fsvg%3E");
-    --phone-microphone-light: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%228%22%20y%3D%222%22%20width%3D%228%22%20height%3D%2213%22%20rx%3D%224%22%2F%3E%3Cpath%20d%3D%22M5%2010v2a7%207%200%200%200%2014%200v-2M12%2019v3M8%2022h8%22%2F%3E%3C%2Fsvg%3E");
-    --phone-microphone-icon: var(--phone-microphone-light);
     --phone-send-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2319191c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5 12 5l6.5 6.5'/%3E%3C/svg%3E");
     --phone-send-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5.5 11.5 12 5l6.5 6.5'/%3E%3C/svg%3E");
     --phone-send-icon: var(--phone-send-light);
-    /* The microphone stays above the composer; Pocket adds its navigation bar to this bottom inset. */
     --mono-bottom: env(safe-area-inset-bottom, 0px);
-    --phone-microphone-chat-space: 0px;
-    --phone-microphone-list-space: 0px;
     --phone-composer-extra: 0px;
     --phone-composer-height: calc(64px + var(--phone-composer-extra));
 }
 
-/* An attached picture fits inside the field without a separate text row. Hidden chats keep the list microphone's
-   usual position, even if a picture is waiting in that chat. */
+/* Allow room for the picture preview. */
 :root:not(:has(#hide-chat-button.chat-hidden)):is(:not(:has(body[data-conversation-tab])), :has(body[data-conversation-tab="chat"])):has(#image-upload-preview:not([style*="display: none"]))
 {
     --phone-composer-extra: 40px;
-}
-
-/* A server without voice, or a channel without audio: no talk button. */
-:root:has(body:is(.server-voice-disabled, .current-channel-audio-disabled)) :is(#toggle-microphone-label, #microphone-push-to-talk-button-touch-device)
-{
-    display: none !important;
 }
 
 /* Not shown in this layout: the saved servers button, the captions of Mono's bottom bar and the band behind them. */
@@ -148,6 +132,23 @@
     inset: calc(12px + env(safe-area-inset-top, 0px)) auto auto 6px;
     background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2319191c%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%205l-7%207%207%207%22%2F%3E%3C%2Fsvg%3E") !important;
     background-position: center;
+}
+
+/* Keep settings and theme controls available before joining. */
+:root body.is-connected-ui-hidden:not(.android-app) #body-container > #communication-system-head-menu
+{
+    background: var(--mono-bg);
+    pointer-events: auto;
+}
+
+:root body.is-connected-ui-hidden:not(.android-app) #body-container > #communication-system-head-menu > :is(#choose-theme-button, #local-settings-button)
+{
+    display: block !important;
+}
+
+:root body.is-connected-ui-hidden:not(.android-app) #body-container > #communication-system-head-menu > :is(#hide-chat-button, #msgr-me-button)
+{
+    display: none !important;
 }
 
 /* Use the active conversation tab as the toolbar title and hide the other tabs. */
@@ -286,137 +287,240 @@
     content: none;
 }
 
-/* The talk button stays in the bottom centre, above the composer, in chats and lists. Send keeps its own
-   place in the composer even when there is no text. The microphone's state appears above the button. */
+/* Share channel voice controls across conversations. */
 :root
 {
-    --phone-microphone-text: "Hold to talk";
+    --tabs-voice-gap: 0px;
+    --channel-voice-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round' stroke-width='2.2'%3E%3Cpath d='M3 10v4m4.5-9v14M12 2v20m4.5-15v10M21 10v4'/%3E%3C/svg%3E");
 }
 
-:root:has(.local-settings-segment[data-mic-mode="continuous"].segment-selected)
+:root:has(#conversation-voice-controls:not([hidden]) #conversation-voice:not([hidden]))
 {
-    --phone-microphone-text: "Tap to talk";
+    --tabs-voice-gap: 50px;
 }
 
-:root:has(#microphone-push-to-talk-button-touch-device.ptt-pressed)
+:root body #microphone-push-to-talk-button-touch-device,
+:root body #toggle-microphone-label,
+:root body.is-connected-ui-hidden #conversation-voice-controls,
+:root #conversation-voice-controls [hidden]
 {
-    --phone-microphone-text: "You are talking";
+    display: none !important;
 }
 
-:root:has(#microphone-push-to-talk-button-touch-device.mic-continuous-active)
-{
-    --phone-microphone-text: "Microphone is on";
-}
-
-:root:has(#microphone-push-to-talk-button-touch-device.mic-unavailable)
-{
-    --phone-microphone-text: "Microphone is not available";
-}
-
-/* Leave room at the end of each scrolling view for the button and its active-state caption. Lists do not
-   have a composer, so they also reserve its 64px height to keep the button in the same place. */
-:root:has(:is(#toggle-microphone-label, #microphone-push-to-talk-button-touch-device)[style*="display: block"]):not(:has(body:is(.server-voice-disabled, .current-channel-audio-disabled)))
-{
-    --phone-microphone-chat-space: 112px;
-    --phone-microphone-list-space: 176px;
-}
-
-:root #chat-context-container
-{
-    padding-bottom: max(16px, var(--phone-microphone-chat-space));
-    scroll-padding-bottom: var(--phone-microphone-chat-space);
-}
-
-/* Keep theme colors and size on the round talk button, including its active state. */
-:root #toggle-microphone-label,
-:root #toggle-microphone:checked ~ #toggle-microphone-label,
-:root #microphone-push-to-talk-button-touch-device
-{
-    inset: auto auto calc(var(--mono-bottom) + var(--phone-composer-height) + 12px) 50%;
-    box-sizing: border-box;
-    width: 46px;
-    height: 46px;
-    border: 3px solid transparent;
-    border-radius: 50%;
-    background: var(--tabs-talk-background, var(--phone-microphone-icon) center / 22px no-repeat var(--phone-accent));
-    box-shadow: var(--tabs-talk-shadow, none);
-    font-size: 0;
-    filter: none;
-    transform: translateX(-50%);
-    transition: box-shadow 0.15s ease, transform 0.15s ease;
-}
-
-/* Default suppresses the inline microphone image with !important. This layout draws its own icon;
-   restore it with the theme's contrasting colour. Pocket keeps its layered button background. */
-:root:not(:has(body[data-conversation-tab])) #toggle-microphone-label
-{
-    background-image: var(--phone-microphone-icon) !important;
-}
-
-:root #microphone-push-to-talk-button-touch-device:is(.ptt-pressed, .mic-continuous-active),
-:root #toggle-microphone:checked ~ #toggle-microphone-label
-{
-    background: var(--tabs-talk-background-on, var(--phone-microphone-icon) center / 22px no-repeat var(--phone-accent));
-    box-shadow: var(--tabs-talk-shadow-on, 0 0 0 4px var(--mono-bg), 0 0 0 6px var(--phone-accent));
-    transform: translateX(-50%) scale(1.06);
-}
-
-:root #microphone-push-to-talk-button-touch-device.mic-unavailable
-{
-    filter: grayscale(1);
-    opacity: 0.55;
-}
-
-:root #toggle-microphone-label::before
-{
-    content: none;
-}
-
-/* Mono's "Voice" caption in body::after is not shown in this layout. */
 :root body::after
 {
     content: none;
 }
 
-/* the state in words is shown above the button while the microphone sends; the label of the tap-to-talk
-   button draws them itself, for the hold-to-talk button they come from body::after */
-:root #toggle-microphone ~ #toggle-microphone-label::after
+:root #chat-context-container
 {
-    content: none;
+    padding-bottom: 16px;
 }
 
-:root #toggle-microphone:checked ~ #toggle-microphone-label::after,
-:root:has(#toggle-microphone-label[style*="display: none"]):not(:has(#microphone-push-to-talk-button-touch-device[style*="display: none"])):has(#microphone-push-to-talk-button-touch-device:is(.ptt-pressed, .mic-continuous-active)) body::after
+:root :is(#conversation-actions, #conversation-voice-controls) button
 {
-    content: var(--phone-microphone-text);
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--mono-accent);
+    font: 600 14px/1.3 var(--set-font);
+    min-height: 44px;
+    padding: 0 8px;
+    touch-action: manipulation;
+}
+
+/* Reserve space for voice below lists and above messages */
+:root:has(#hide-chat-button.chat-hidden) body #communication-system-container
+{
+    bottom: calc(var(--mono-bottom) + var(--tabs-voice-gap)) !important;
+}
+
+:root:has(#hide-chat-button:not(.chat-hidden)) body #communication-system-container
+{
+    top: calc(var(--mono-top) + var(--tabs-voice-gap)) !important;
+}
+
+:root #conversation-voice-controls #conversation-voice
+{
     position: fixed;
-    inset: auto auto calc(var(--mono-bottom) + var(--phone-composer-height) + 72px) 50%;
-    width: auto;
-    height: auto;
-    padding: 4px 13px;
-    border: var(--tabs-talk-words-border, 0);
-    border-radius: 15px;
-    background: var(--tabs-talk-words-background, var(--phone-accent));
-    box-shadow: var(--tabs-talk-words-shadow, none);
-    transform: translateX(-50%);
-    color: var(--phone-accent-text);
-    font: 600 12px/18px var(--set-font);
-    white-space: nowrap;
-    z-index: 46;
+    left: calc(var(--phone-side) + 12px);
+    right: calc(var(--phone-side) + 12px);
+    bottom: calc(var(--mono-bottom) + 5px);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 0 14px;
+    background: var(--inbox-tint, var(--phone-accent-soft));
+    z-index: 43;
 }
 
-:root #toggle-microphone:checked ~ #toggle-microphone-label::after
+:root:not(:has(#hide-chat-button.chat-hidden)) #conversation-voice-controls #conversation-voice
 {
-    content: "Microphone is on";
-    position: absolute;
-    inset: auto auto calc(100% + 14px) 50%;
+    top: var(--mono-top);
+    bottom: auto;
+}
+
+:root #conversation-voice::before
+{
+    content: "";
+    width: 22px;
+    height: 22px;
+    background: currentColor;
+    mask: var(--channel-voice-icon) center / contain no-repeat;
+    flex: none;
+}
+
+:root #conversation-voice::after
+{
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border: solid currentColor;
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+}
+
+:root #conversation-voice > *
+{
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+:root #conversation-voice > span
+{
+    margin-left: auto;
+    font-weight: 500;
+    font-size: 13px;
+    max-width: 45%;
+}
+
+:root #conversation-voice-controls #conversation-voice.voice-live
+{
+    background: #117445;
+    color: white;
+}
+
+:root #conversation-voice-sheet
+{
+    position: fixed;
+    inset: auto 0 0;
+    box-sizing: border-box;
+    width: min(100%, 416px);
+    max-width: 100%;
+    max-height: min(90dvh, max(168px, 52dvh));
+    margin: 0 auto;
+    border: 0;
+    padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px));
+    border-radius: 16px 16px 0 0;
+    background: var(--mono-bg);
+    color: var(--mono-text);
+    font: 500 14px/1.35 var(--set-font);
+    overflow: auto;
+}
+
+:root #conversation-voice-sheet[open]
+{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+:root #conversation-voice-sheet::backdrop
+{
+    background: rgb(0 0 0 / 32%);
+}
+
+:root #conversation-voice-sheet header
+{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-content: center;
+    align-items: center;
+    column-gap: 6px;
+    padding-left: 4px;
+}
+
+:root #conversation-voice-heading
+{
+    align-self: end;
+    margin: 0;
+    font: 700 16px/1.35 var(--set-font);
+    overflow-wrap: anywhere;
+}
+
+:root #conversation-voice-sheet #conversation-voice-close
+{
+    grid-column: 2;
+    grid-row: 1 / 3;
+    color: var(--mono-text);
+    background: var(--mono-surface);
+    font-size: 22px;
+}
+
+:root #conversation-voice-status
+{
+    align-self: start;
+    margin: 0;
+    color: var(--mono-muted);
+    font: 400 13px/1.4 var(--set-font);
+}
+
+:root #conversation-voice-members
+{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    column-gap: 12px;
+    padding: 0 4px;
+    min-height: 36px;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+:root #conversation-voice-members > div
+{
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 36px;
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+
+:root #conversation-voice-members .member-conversation-avatar
+{
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    background: var(--mono-surface) center / cover no-repeat;
+    border-radius: 50%;
+    font-size: 11px;
+}
+
+:root #conversation-voice-members .voice-speaking::after
+{
+    content: "";
+    width: 20px;
+    height: 20px;
+    background: #27ae73;
+    mask: var(--channel-voice-icon) center / contain no-repeat;
+    margin-left: auto;
+    flex: none;
+}
+
+:root #conversation-voice-sheet #conversation-talk:disabled
+{
+    opacity: 0.6;
 }
 
 /* One scrolling page holds search, the current channel and people. */
 :root #member-list-container
 {
-    padding-bottom: var(--phone-microphone-list-space);
-    scroll-padding-bottom: var(--phone-microphone-list-space);
+    padding-bottom: 12px;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -776,12 +880,6 @@
     display: none !important;
 }
 
-/* The words of the microphone bar are not drawn on a server without voice. */
-:root:has(body:is(.server-voice-disabled, .current-channel-audio-disabled)) body::after
-{
-    content: none !important;
-}
-
 /* The picture circle of a person is shown on a server without voice too; the general layout rules hide it there. */
 :root body #member-list-body .member-list-client > .client-audio-state
 {
@@ -796,7 +894,7 @@
 /* The message field, the picture and file buttons and the send button stand in one row. */
 :root #space-devider2
 {
-    inset: 0 0 var(--phone-composer-height) !important;
+    inset: 0 0 calc(var(--phone-composer-height) + var(--reply-space, 0px)) !important;
 }
 
 :root #space-devider4

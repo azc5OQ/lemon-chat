@@ -523,6 +523,9 @@ function moderation__menu_action_allowed(action, menu)
             {
                 return moderation__allows(channel_id, permission);
             });
+        case "10":
+        case "17":
+            return g_server_policy.is_avatar_upload_allowed === true;
         case "11":
             return groups__has_permission("call_idle_clients");
         case "12":
@@ -563,7 +566,16 @@ function moderation__refresh_menu_access()
                 item.prepend(moderation__menu_icon("server_moderation"));
             }
             let reason = item.dataset.action === "server-info" && groups__has_permission("view_server_info") ? "The server is not sharing this information." : "Your permissions do not allow this action.";
-            moderation__set_menu_access(item, moderation__menu_action_allowed(item.dataset.action, menu), reason);
+            let allowed = moderation__menu_action_allowed(item.dataset.action, menu);
+            if (item.dataset.action === "10" || item.dataset.action === "17")
+            {
+                reason = "Avatar uploads are disabled on this server.";
+                if (item.control)
+                {
+                    item.control.disabled = !allowed;
+                }
+            }
+            moderation__set_menu_access(item, allowed, reason);
             if (!item.dataset.menuKeyboard)
             {
                 item.dataset.menuKeyboard = "true";

@@ -6,6 +6,7 @@
     --desktop-icon-panel-layout: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='3' width='20' height='18' rx='2' fill='%23439fdd'/%3E%3Cpath fill='%23fff' d='M4 7h5v12H4zm7 0h9v7h-9zm0 9h9v3h-9z'/%3E%3C/svg%3E");
     --desktop-bar-height: 62px;
     --client-menu-layout: desktop;
+    --chat-font-menu-scope: textarea;
     --chat-panel-width: clamp(300px, 27vw, 430px);
     --chat-panel-visible-width: min(var(--chat-panel-width), max(160px, 100% - 240px));
     --desktop-icon-audio-input-microphone-muted: var(--fumble-audio-input-microphone-muted);
@@ -360,7 +361,7 @@
 :root:has(#style-theme-fumble:not([media])) body #space-devider2
 {
     position: absolute !important;
-    inset: 0 auto 38px 2px !important;
+    inset: 0 auto calc(38px + var(--reply-space, 0px)) 2px !important;
     width: var(--chat-panel-visible-width) !important;
     height: auto !important;
     padding: 0 !important;
@@ -631,7 +632,7 @@
     border: 0 !important;
 }
 
-:root:has(#style-theme-fumble:not([media])) body :is(.single-channel-icon, .single-channel-people)
+:root:has(#style-theme-fumble:not([media])) body .single-channel-icon
 {
     display: none !important;
 }
@@ -768,6 +769,11 @@
     overflow-wrap: anywhere;
 }
 
+.single-chat-message-content-p
+{
+    color: #1a1a1a !important;
+}
+
 :root:has(#style-theme-fumble:not([media])) body .single-chat-message :is(.single-chat-message-sender-username-container, .single-chat-message-sender-local-username-container)
 {
     font-weight: 700;
@@ -800,8 +806,8 @@
     color: inherit;
 }
 
-/* Keep attachments below the sender in the narrow chat pane. */
-:root:has(#style-theme-fumble:not([media])) body .single-chat-message .single-chat-message-content:has(> :is(.chat-file-card, .chat-picture-img, .chat-picture-progress))
+/* Keep quotes and attachments below the sender. */
+:root:has(#style-theme-fumble:not([media])) body .single-chat-message .single-chat-message-content:has(> :is(.chat-reply-quote, .chat-file-card, .chat-picture-img, .chat-picture-progress))
 {
     display: block !important;
     min-width: 0;
@@ -815,6 +821,52 @@
     min-width: 0;
     max-width: 100%;
     overflow-wrap: anywhere;
+}
+
+:root:has(#style-theme-fumble:not([media])) body .single-chat-message .chat-reply-quote
+{
+    width: 100%;
+    max-width: 100%;
+    margin: 3px 0 4px;
+    padding: 0;
+    border: 1px solid #aebac4;
+    border-radius: 0;
+    background: #f9fafb;
+    color: #24292d;
+    font: 9pt/1.35 "Segoe UI", Tahoma, sans-serif;
+}
+
+:root:has(#style-theme-fumble:not([media])) body .chat-reply-content
+{
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border: 0;
+}
+
+:root:has(#style-theme-fumble:not([media])) body .chat-reply-content strong
+{
+    padding: 2px 6px;
+    border-bottom: 1px solid #c9d4dc;
+    background: #e7eef4;
+    color: #263f56;
+    font: 600 9pt/1.35 "Segoe UI", Tahoma, sans-serif;
+}
+
+:root:has(#style-theme-fumble:not([media])) body .chat-reply-content strong::after
+{
+    content: " wrote:";
+    font-weight: 400;
+}
+
+:root:has(#style-theme-fumble:not([media])) body .chat-reply-text
+{
+    margin: 4px 6px;
+    opacity: 1;
+}
+
+:root:has(#style-theme-fumble:not([media])) body .chat-reply-status
+{
+    margin: 0 6px 4px;
 }
 
 :root:has(#style-theme-fumble:not([media])) body .chat-file-card
@@ -997,6 +1049,20 @@
     border-color: #97b5c6;
 }
 
+:root:has(#style-theme-fumble:not([media])) body #contextmenus-container .chat-input-container-context-menu-items > button.context-menu-item
+{
+    height: 30px !important;
+    padding: 0 10px !important;
+    background: transparent;
+    border-radius: 2px !important;
+    font-size: var(--font-sample-size, 15px);
+}
+
+:root:has(#style-theme-fumble:not([media])) body .chat-input-container-context-menu
+{
+    --font-list-height: 366px;
+}
+
 :root:has(#style-theme-fumble:not([media])) body .channel-list-context-menu-items .context-menu-item::before
 {
     width: 16px;
@@ -1094,7 +1160,7 @@
     background-color: #dcedf5;
 }
 
-/* Use the Local settings fade when a window closes. */
+/* Only Fumble windows use this slide and fade. */
 :root:has(#style-theme-fumble:not([media])) body
 {
     --window-close-animation: fumble-window-close;
@@ -1161,11 +1227,6 @@
     :root:has(#style-theme-fumble:not([media])) body
     {
         --window-close-distance: 0px;
-    }
-
-    :root:has(#style-theme-fumble:not([media])) body #local-settings-container.closing
-    {
-        animation-name: fumble-window-close;
     }
 }
 
@@ -1247,7 +1308,7 @@
     transform: none;
 }
 
-:root:has(#style-theme-fumble:not([media])) body :is(#menu-bar-container, .groups-titlebar, #server-info-header, #client-log-titlebar, #video-stream-popup-header),
+:root:has(#style-theme-fumble:not([media])) body :is(#menu-bar-container, .groups-titlebar, #server-info-header, #chat-color-header, #client-log-titlebar, #video-stream-popup-header),
 :root:has(#style-theme-fumble:not([media])) body :is(#identity-string-use-container-enter, #secret-identity-string-container-enter).identity-dialog > #menu-bar-container
 {
     position: relative;
@@ -1267,7 +1328,7 @@
     box-shadow: none !important;
 }
 
-:root:has(#style-theme-fumble:not([media])) body :is(#menu-bar-container, .groups-titlebar, #server-info-header, #client-log-titlebar, #video-stream-popup-header) > :is(p, h2, strong, #video-stream-popup-title)
+:root:has(#style-theme-fumble:not([media])) body :is(#menu-bar-container, .groups-titlebar, #server-info-header, #chat-color-header, #client-log-titlebar, #video-stream-popup-header) > :is(p, h2, strong, #video-stream-popup-title)
 {
     display: block !important;
     position: static !important;
@@ -1478,17 +1539,17 @@
     cursor: default;
 }
 
-:root:has(#style-theme-fumble:not([media])) body:has(#chat-reply-preview:not([hidden]), #file-upload-preview:not([style*="display: none"]), #image-upload-preview:not([style*="display: none"])) #space-devider4
+:root:has(#style-theme-fumble:not([media])) body:has(#file-upload-preview:not([style*="display: none"]), #image-upload-preview:not([style*="display: none"])) #space-devider4
 {
     height: 90px !important;
 }
 
-:root:has(#style-theme-fumble:not([media])) body:has(#chat-reply-preview:not([hidden]), #file-upload-preview:not([style*="display: none"]), #image-upload-preview:not([style*="display: none"])) #space-devider2
+:root:has(#style-theme-fumble:not([media])) body:has(#file-upload-preview:not([style*="display: none"]), #image-upload-preview:not([style*="display: none"])) #space-devider2
 {
-    bottom: 96px !important;
+    bottom: calc(96px + var(--reply-space, 0px)) !important;
 }
 
-:root:has(#style-theme-fumble:not([media])) body #space-devider4:has(#chat-reply-preview:not([hidden]), #file-upload-preview:not([style*="display: none"]), #image-upload-preview:not([style*="display: none"])) #chat-input-file-input-container
+:root:has(#style-theme-fumble:not([media])) body #space-devider4:has(#file-upload-preview:not([style*="display: none"]), #image-upload-preview:not([style*="display: none"])) #chat-input-file-input-container
 {
     height: 90px !important;
     display: flex;
@@ -1561,7 +1622,7 @@
     padding-left: 4px;
 }
 
-:root:has(#style-theme-fumble:not([media])) body :is(#file-upload-preview, #image-upload-preview, #chat-reply-preview)
+:root:has(#style-theme-fumble:not([media])) body :is(#file-upload-preview, #image-upload-preview)
 {
     position: static;
     margin: 2px;

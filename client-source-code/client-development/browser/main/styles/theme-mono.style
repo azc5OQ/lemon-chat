@@ -891,10 +891,6 @@
 
 :root #chat-reply-preview
 {
-    position: absolute;
-    bottom: 56px;
-    left: 0;
-    right: 0;
     padding: 8px 36px 8px 12px;
     border: 1px solid var(--mono-line);
     border-radius: 12px;
@@ -966,7 +962,7 @@
     font: 14px/22px var(--set-font);
 }
 
-:root :is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #video-stream-popup)
+:root :is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #chat-color-menu, #video-stream-popup)
 {
     --groups-title-background: var(--mono-bg);
     --groups-title-text: var(--mono-text);
@@ -1134,6 +1130,12 @@
     min-height: 0;
     padding: 0 20px 24px;
     overflow: auto;
+}
+
+:root #local-settings-container .local-settings-subheading
+{
+    margin-inline: 0;
+    color: var(--mono-text);
 }
 
 :root #local-settings-container .local-settings-section-title
@@ -1664,7 +1666,7 @@ body.msgr-neighbors-only #member-list-body .member-list-client:not(.in-current-c
 }
 
 /* The "Switch channel" button in the list header. */
-:root #member-list-header > #pocket-channel-switch
+:root #member-list-header > #conversation-channel-switch
 {
     float: right;
     min-height: 32px;

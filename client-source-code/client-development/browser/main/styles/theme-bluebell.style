@@ -289,7 +289,7 @@ body.msgr-neighbors-only #member-list-body .member-list-client:not(.in-current-c
     display: block !important;
     position: absolute !important;
     top: calc(44px + var(--msgr-member-list)) !important;
-    bottom: 64px !important;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--reply-space, 0px)) !important;
     left: 0 !important;
     right: 0 !important;
     width: auto !important;
@@ -1792,14 +1792,6 @@ a-toast {
     display: none;
 }
 
-.custom-font-usage-Yellowtail, .custom-font-usage-Bruno-Ace-SC, .custom-font-usage-Raleway,
-.custom-font-usage-Kavoon, .custom-font-usage-Reenie-Beanie, .custom-font-usage-Sacramento,
-.custom-font-usage-Sofia, .custom-font-usage-Nova-Mono, .custom-font-usage-Codystar,
-.custom-font-usage-Londrina-Outline, .custom-font-usage-Mystery-Quest, .custom-font-usage-Nosifer,
-.custom-font-usage-Simonetta, .custom-font-usage-Hanalei, .custom-font-usage-Just-Me-Again-Down-Here {
-    font-family: inherit !important;
-}
-
 #msgr-session-button {
     display: inline-block !important;
     position: absolute;
@@ -2391,13 +2383,17 @@ body:not(.android-app) #container-2 #connect-button
     border-bottom: 0;
 }
 
+:root
+{
+    --reply-preview-height: 50px;
+}
+
 :root #chat-reply-preview
 {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
     gap: 1px;
-    height: 50px;
     padding: 4px 52px 4px 10px;
     border-left: 3px solid #9faeff;
     border-radius: 8px;
@@ -2445,7 +2441,7 @@ body:not(.android-app) #container-2 #connect-button
     --set-button-border: 1px solid rgba(0, 0, 0, 0.55);
 }
 
-:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #video-stream-popup)
+:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #chat-color-menu, #video-stream-popup)
 {
     --groups-radius: 16px;
     --groups-frame: 1px solid transparent;

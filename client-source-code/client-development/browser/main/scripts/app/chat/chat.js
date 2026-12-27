@@ -701,6 +701,22 @@ function chat__promote_offline_chat_context_state(client)
 }
 
 /**
+ * @brief shows the percentage completed for the current upload stage
+ *
+ * @param string label -> current stage
+ * @param number percent -> completed percentage
+ *
+ * @return void
+ */
+function chat__show_upload_progress(label, percent)
+{
+    const text = Math.floor(percent) + "%";
+    document.getElementById("upload-progress-label").textContent = label;
+    document.getElementById("upload-progress-bar").style.width = text;
+    document.getElementById("upload-progress-text").textContent = text;
+}
+
+/**
  * @brief releases the upload lock and clears its progress overlay
  * the parts loop only queues data. it must wait for acknowledgement before releasing the lock
  *
@@ -722,8 +738,7 @@ function chat__release_file_upload_lock()
     }
 
     document.getElementById("upload-progress-overlay").style.display = "none";
-    document.getElementById("upload-progress-bar").style.width = '0%';
-    document.getElementById("upload-progress-text").innerHTML = '0%';
+    chat__show_upload_progress("Sending", 0);
     g_is_file_being_uploaded = false;
 }
 
@@ -791,8 +806,7 @@ function chat__show_picture_delivery_status()
     picture_delivery_pending = true;
 
     document.getElementById("upload-progress-overlay").style.display = "block";
-    document.getElementById("upload-progress-bar").style.width = "100%";
-    document.getElementById("upload-progress-text").innerHTML = "image received by server, being received by users ...";
+    chat__show_upload_progress("Image uploaded. Waiting for delivery.", 100);
 
     if (picture_delivery_hide_timer != null)
     {
@@ -826,8 +840,7 @@ function chat__hide_picture_delivery_status()
     if (g_is_file_being_uploaded == false)
     {
         document.getElementById("upload-progress-overlay").style.display = "none";
-        document.getElementById("upload-progress-bar").style.width = "0%";
-        document.getElementById("upload-progress-text").innerHTML = "0%";
+        chat__show_upload_progress("Sending", 0);
     }
 }
 
@@ -866,7 +879,10 @@ function chat__send_file_by_parts(parts, total_bytes_length, delay_ms)
     }
 
     let i = 0;
+    const picture = g_file_send_intent === "direct_chat_picture_file" || g_file_send_intent === "channel_chat_picture_file";
+    const label = picture ? "Sending image" : "Sending";
     document.getElementById("upload-progress-overlay").style.display = "block";
+    chat__show_upload_progress(label, 0);
 
     const generation = ++upload_generation;
     /**
@@ -887,7 +903,7 @@ function chat__send_file_by_parts(parts, total_bytes_length, delay_ms)
         if (i >= parts.length)
         {
             // keep the upload lock until acknowledgement. a timeout prevents a lost reply from blocking future uploads
-            document.getElementById("upload-progress-text").innerHTML = "waiting for server ...";
+            chat__show_upload_progress("Waiting for server", 100);
             upload_ack_timer = setTimeout(chat__release_file_upload_lock, UPLOAD_ACK_TIMEOUT_MS);
             return;
         }
@@ -918,9 +934,7 @@ function chat__send_file_by_parts(parts, total_bytes_length, delay_ms)
 
         i++;
 
-        let percent = i / (parts.length / 100);
-        document.getElementById("upload-progress-bar").style.width = percent + '%';
-        document.getElementById("upload-progress-text").innerHTML = Math.round(percent) + '%';
+        chat__show_upload_progress(label, 100 * i / parts.length);
 
         setTimeout(next_part_upload, delay_ms);
     }
@@ -1037,7 +1051,7 @@ function chat__send_pending_chat_file(receiver_type)
     // lock before encryption starts so a second send cannot replace the pending upload
     g_is_file_being_uploaded = true;
     document.getElementById("upload-progress-overlay").style.display = "block";
-    document.getElementById("upload-progress-text").innerHTML = "encrypting ...";
+    chat__show_upload_progress("Encrypting file", 0);
 
     if (receiver_type == "user")
     {
@@ -1170,7 +1184,7 @@ function chat__send_composed_chat_message(target)
             }, 120000)
         };
         document.getElementById("upload-progress-overlay").style.display = "block";
-        document.getElementById("upload-progress-text").innerHTML = "processing image for send ...";
+        chat__show_upload_progress("Preparing image", 0);
 
         if (target == "user")
         {
@@ -1215,7 +1229,7 @@ function chat__send_composed_chat_message(target)
             value: chat_message_to_send_value
         });
 
-        let text_html = "<p class='single-chat-message-content-p local-single-chat-message-content-p " + g_selected_font + "' data-single-chat-message-local-message-id='" + g_local_message_id + "' data-single-chat-message-server-message-id='unspecified' style='color: " + g_selected_font_color + "; font-size: " + g_selected_font_size + "px;'>" + chat__sanitize_string(chat_message_to_send_value) + "</p>";
+        let text_html = "<p class='single-chat-message-content-p local-single-chat-message-content-p " + g_selected_font + "' data-single-chat-message-local-message-id='" + g_local_message_id + "' data-single-chat-message-server-message-id='unspecified' style='color: " + chat__sanitize_color(g_selected_font_color) + "; font-size: " + g_selected_font_size + "px;'>" + chat__sanitize_string(chat_message_to_send_value) + "</p>";
 
         chat__append_local_chat_message_block(chat_context, sender_html, time_html, text_html);
 
@@ -1466,7 +1480,7 @@ function chat__send_offline_chat_message(offline_contact)
                                         <p>" + new Date().toLocaleTimeString() + "</p>\n\
                                     </div>\n\
                                     <div class=\"single-chat-message-content\">\n\
-                                        <p class='single-chat-message-content-p " + g_selected_font + "' style='color: " + g_selected_font_color + "; font-size: " + g_selected_font_size + "px;'>" + chat__sanitize_string(chat_message_to_send_value) + "</p>\n\
+                                        <p class='single-chat-message-content-p " + g_selected_font + "' style='color: " + chat__sanitize_color(g_selected_font_color) + "; font-size: " + g_selected_font_size + "px;'>" + chat__sanitize_string(chat_message_to_send_value) + "</p>\n\
                                     </div>\n\
                                 </div>\n\
                         </div>";
@@ -2967,12 +2981,21 @@ function chat__sanitize_color(value)
     {
         return "inherit";
     }
+    // clients send white by default
+    if (/^#(?:fff|ffffff)$/i.test(value))
+    {
+        return "var(--chat-default-message-color, #ffffff)";
+    }
     if (/^#[0-9a-f]{3,4}$/i.test(value) || /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value) || /^[a-z]{1,24}$/i.test(value) || /^(rgb|rgba|hsl|hsla)\([0-9.,%+ /-]+\)$/i.test(value))
     {
         return value;
     }
     return "inherit";
 }
+
+const chat_font_names = ["default", "Yellowtail", "Bruno-Ace-SC", "Raleway", "Kavoon", "Reenie-Beanie",
+        "Sacramento", "Sofia", "Nova-Mono", "Codystar", "Londrina-Outline", "Mystery-Quest",
+        "Nosifer", "Simonetta", "Hanalei", "Just-Me-Again-Down-Here", "Inter", "Manrope", "Plus-Jakarta-Sans"];
 
 /**
  * @brief accepts a bundled font class or an encoded local font class
@@ -2983,10 +3006,7 @@ function chat__sanitize_color(value)
  */
 function chat__sanitize_font(value)
 {
-    const fonts = ["default", "Yellowtail", "Bruno-Ace-SC", "Raleway", "Kavoon", "Reenie-Beanie",
-        "Sacramento", "Sofia", "Nova-Mono", "Codystar", "Londrina-Outline", "Mystery-Quest",
-        "Nosifer", "Simonetta", "Hanalei", "Just-Me-Again-Down-Here", "Inter", "Manrope", "Plus-Jakarta-Sans"];
-    if (typeof value === "string" && (fonts.some(font => value === "custom-font-usage-" + font) || /^custom-font-usage-local-(?:[0-9a-f]{2}){1,63}$/.test(value)))
+    if (typeof value === "string" && (chat_font_names.some(font => value === "custom-font-usage-" + font) || /^custom-font-usage-local-(?:[0-9a-f]{2}){1,63}$/.test(value)))
     {
         return value;
     }

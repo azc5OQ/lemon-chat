@@ -1,7 +1,7 @@
 @echo off
-rem Formats the C, C++ and Java sources of server-source-code, client-source-code or both with clang-format and
-rem the own rules in .clang-format of this folder. It asks which part to format and offers to download
-rem clang-format when it is missing. Options of format_codebase.py can be added, for example --check.
+rem Server, client and all format C and C++ with tools/.clang-format.
+rem Choose Java separately to format it or undo Java formatting.
+rem Use --check to preview changes.
 rem Before every commit, run format-before-commit, which restores the project rules.
 setlocal EnableExtensions DisableDelayedExpansion
 where py >nul 2>nul

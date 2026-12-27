@@ -240,6 +240,8 @@
 #server-info-dialog
 {
     position: fixed;
+    z-index: 1000;
+    height: fit-content;
     inset: 0;
     margin: auto;
     width: min(400px, calc(calc(100vw / var(--ui-display-scale, 1)) - 32px));
@@ -261,12 +263,21 @@
     flex-direction: column;
 }
 
-#server-info-dialog::backdrop
+/* keep the toolbar and message field accessible on phones */
+@media (pointer: coarse), (max-width: 600px)
 {
-    background: rgb(0 0 0 / 35%);
+    :root #server-info-dialog
+    {
+        --info-height: calc(100dvh / var(--ui-display-scale, 1));
+        --info-top: min(64px, var(--info-height) * 0.16);
+        --info-bottom: min(136px, var(--info-height) * 0.38);
+        inset-block: var(--info-top) var(--info-bottom);
+        max-height: calc(var(--info-height) - var(--info-top) - var(--info-bottom));
+        box-shadow: var(--groups-shadow, 0 6px 20px #0003);
+    }
 }
 
-#server-info-header
+:is(#server-info-header, #chat-color-header)
 {
     display: flex;
     flex: 0 0 auto;
@@ -280,7 +291,7 @@
     user-select: none;
 }
 
-#server-info-header .dialog-title
+:is(#server-info-header, #chat-color-header) .dialog-title
 {
     display: block;
     position: static;

@@ -310,7 +310,7 @@
     padding: 5px 8px 5px 12px;
 }
 
-:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #video-stream-popup) > :is(#menu-bar-container, #server-info-header, .groups-titlebar, #video-stream-popup-header)
+:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #chat-color-menu, #video-stream-popup) > :is(#menu-bar-container, #server-info-header, #chat-color-header, .groups-titlebar, #video-stream-popup-header)
 {
     background: var(--groups-title-background, var(--set-panel, #36393f));
     color: var(--groups-title-text, var(--set-text, #e8e8e8));
@@ -319,7 +319,7 @@
     box-shadow: var(--groups-title-shadow, none);
 }
 
-:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #video-stream-popup) > :is(#menu-bar-container, #server-info-header, .groups-titlebar, #video-stream-popup-header) > :is(.dialog-title, strong)
+:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #chat-color-menu, #video-stream-popup) > :is(#menu-bar-container, #server-info-header, #chat-color-header, .groups-titlebar, #video-stream-popup-header) > :is(.dialog-title, strong)
 {
     color: inherit;
     font-family: var(--set-font, 'Raleway', sans-serif);

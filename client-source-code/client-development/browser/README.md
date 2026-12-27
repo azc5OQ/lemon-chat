@@ -105,7 +105,7 @@ No font is downloaded when someone opens the client.
 | --- | --- | --- | --- |
 | Default, Mobile, Termix, Simpledark | Inter | Inter | Inter |
 | Ozone | Inter | Manrope | Inter |
-| Pocket, Bluebell | Plus Jakarta Sans | Plus Jakarta Sans | Inter |
+| Bluebell | Plus Jakarta Sans | Plus Jakarta Sans | Inter |
 | Aero, Hybrid V1, Hybrid V2 | Existing theme fonts | Existing theme fonts | Existing theme fonts |
 
 The theme's `--set-font` controls settings, dialogs, alerts, controls and lists.
@@ -359,8 +359,6 @@ the active theme does not opt in. Each theme can style the search, optional prof
 `.member-conversation-preview` and `.member-conversation-time` to suit its own layout.
 No theme names are checked in the JavaScript module.
 
-Mono Light and Mono Dark are registered as mobile themes. Both share
-`styles/theme-mono.style`; `styles/theme-mono-dark.style` only changes the palette.
-Use the half-light/half-dark theme control to select either palette. The bottom
-People/Chat control switches between the full people list and the conversation;
-a tap on a person opens their chat, while a hold retains the existing actions menu.
+Mono offers light and dark colors in **Settings > Appearance**.
+Simple and Mono share the voice bar and controls in `styles/theme-phone.style`.
+In the Users list, a tap on a person opens their chat, while a hold retains the existing actions menu.

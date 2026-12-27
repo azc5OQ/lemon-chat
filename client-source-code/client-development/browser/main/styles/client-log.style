@@ -75,7 +75,7 @@
         cursor: default;
     }
 
-    & #client-log-titlebar #client-log-close-button
+    & #client-log-titlebar > .close-button
     {
         display: grid;
         place-items: center;
@@ -93,7 +93,7 @@
         cursor: default;
     }
 
-    & #client-log-titlebar #client-log-close-button::before
+    & #client-log-titlebar > .close-button::before
     {
         content: "×";
         position: static;
@@ -104,7 +104,7 @@
         font: 20px/1 sans-serif;
     }
 
-    & #client-log-titlebar #client-log-close-button::after
+    & #client-log-titlebar > .close-button::after
     {
         content: none;
     }

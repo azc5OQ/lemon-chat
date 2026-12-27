@@ -11,7 +11,6 @@
     --phone-accent: #ffd83d;
     --phone-accent-soft: #fff5c7;
     --phone-accent-text: #332a00;
-    --phone-microphone-icon: var(--phone-microphone-dark);
     --phone-send-icon: var(--phone-send-dark);
 }
 

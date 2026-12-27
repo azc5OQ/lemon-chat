@@ -845,81 +845,6 @@ a-toast
     overflow-x: hidden;
 }
 
-.custom-font-usage-Yellowtail
-{
-    font-family: Yellowtail !important;
-}
-
-.custom-font-usage-Bruno-Ace-SC
-{
-    font-family: Bruno Ace SC !important;
-}
-
-.custom-font-usage-Raleway
-{
-    font-family: Raleway !important;
-}
-
-.custom-font-usage-Kavoon
-{
-    font-family: Kavoon !important;
-}
-
-.custom-font-usage-Reenie-Beanie
-{
-    font-family: Reenie Beanie !important;
-}
-
-.custom-font-usage-Sacramento
-{
-    font-family: Sacramento !important;
-}
-
-.custom-font-usage-Sofia
-{
-    font-family: Sofia !important;
-}
-
-.custom-font-usage-Nova-Mono
-{
-    font-family: Nova Mono !important;
-}
-
-.custom-font-usage-Codystar
-{
-    font-family: Codystar !important;
-}
-
-.custom-font-usage-Londrina-Outline
-{
-    font-family: Londrina Outline !important;
-}
-
-.custom-font-usage-Mystery-Quest
-{
-    font-family: Mystery Quest !important;
-}
-
-.custom-font-usage-Nosifer
-{
-    font-family: Nosifer !important;
-}
-
-.custom-font-usage-Simonetta
-{
-    font-family: Simonetta !important;
-}
-
-.custom-font-usage-Hanalei
-{
-    font-family: Hanalei !important;
-}
-
-.custom-font-usage-Just-Me-Again-Down-Here
-{
-    font-family: Just Me Again Down Here !important;
-}
-
 .connected-local-client
 {
     cursor: default;
@@ -2735,7 +2660,6 @@ input[type="button"]:disabled
 }
 
 .channel-list-context-menu-items,
-.chat-input-container-context-menu-items,
 .add-group-context-menu-items,
 .chat-message-context-menu-items
 {
@@ -3386,11 +3310,16 @@ a-toast
 }
 
 .channel-list-context-menu-items,
-.chat-input-container-context-menu-items,
 .add-group-context-menu-items,
 .chat-message-context-menu-items
 {
     background-image: linear-gradient(to right, #0b1910 25px, #294c36 25px, #294c36 26px, #173b24 26px, #173b24 27px, #0e1d14 27px);
+}
+
+.chat-input-container-context-menu-items
+{
+    background-color: #0e1d14;
+    border-radius: 0;
 }
 
 #space-devider4 #chat-input-file-input-container:focus-within
@@ -3634,21 +3563,6 @@ a-toast
     font-family: var(--reaction-font);
 }
 
-:root .chat-reply-quote
-{
-    --reaction-text: #20412d;
-    --reaction-accent: #25603e;
-    padding: 4px 8px;
-    border-left: 2px solid #439962;
-    background: linear-gradient(to right, #e4eee7 0%, #ffffff 90%);
-    font-family: var(--reaction-font);
-}
-
-:root .chat-reply-content
-{
-    border-bottom: 0;
-}
-
 :root #chat-reply-preview
 {
     border-color: #315f43;
@@ -3656,7 +3570,7 @@ a-toast
     font-family: var(--reaction-font);
 }
 
-:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #video-stream-popup)
+:is(#server-settings-tab, #groups-dialog, #groups-log-dialog, #groups-icon-picker, #moderation-dialog, #server-info-dialog, #chat-color-menu, #video-stream-popup)
 {
     --groups-radius: 2px;
     --groups-title-background: linear-gradient(#07110c, #0e1d14);
@@ -3691,4 +3605,150 @@ a-toast
     background: #1c472d;
     border-color: #6ca880;
     color: #f0fff4;
+}
+
+/* Keep the popup controls aligned with the channel and chat panels. */
+:root:has(#style-theme-hybrid-v2:not([media]))
+{
+    & body > #choose-theme-button-list[data-positioned],
+    & .head-menu-dropdown-list
+    {
+        padding: 3px;
+        border: 1px solid #407453;
+        border-radius: 0;
+        background: #0c1a12;
+        color: #d2e8d9;
+        box-shadow: inset 0 0 0 1px #07110c, 2px 3px 6px #0006;
+        font: 14px/18px var(--reaction-font);
+    }
+
+    & body > #choose-theme-button-list[data-positioned]
+    {
+        width: 194px;
+    }
+
+    & #choose-theme-button-list > .choose-theme-item,
+    & .head-menu-dropdown-list .head-menu-dropdown-item
+    {
+        position: relative;
+        min-height: 27px;
+        box-sizing: border-box;
+        padding: 3px 10px;
+        border: 1px solid transparent;
+        border-radius: 0;
+        font: 14px/18px var(--reaction-font);
+    }
+
+    & #choose-theme-button-list > .choose-theme-item
+    {
+        padding-left: 26px;
+    }
+
+    @media (pointer: coarse)
+    {
+        & #choose-theme-button-list > .choose-theme-item
+        {
+            min-height: 44px;
+        }
+    }
+
+    & #choose-theme-button-list > [data-name="hybrid-v2"]::before
+    {
+        content: ">";
+        position: absolute;
+        left: 7px;
+        color: #79e59e;
+        font-weight: bold;
+    }
+
+    & #choose-theme-button-list > .choose-theme-item:is(:hover, :focus-visible),
+    & .head-menu-dropdown-item:not(.is-disabled):is(:hover, :focus-visible)
+    {
+        background: #163b25;
+        border-color: #439962;
+        color: #dff9e7;
+        box-shadow: inset 0 0 0 1px #234c3280;
+    }
+
+    & :is([data-window-layer] > div:has(> #menu-bar-container), #container-2, #server-settings-tab, #local-settings-container, #server-info-dialog, #groups-dialog, #groups-icon-picker, #groups-log-dialog, #moderation-dialog, #client-log-window, #video-stream-popup)
+    {
+        border: 1px solid #407453;
+        border-radius: 0;
+        box-shadow: inset 0 0 0 1px #07110c, 2px 3px 8px #0007;
+    }
+
+    & #local-settings-container > #menu-bar-container
+    {
+        min-height: 30px;
+        box-sizing: border-box;
+    }
+
+    & #menu-bar-container > :is(.dialog-title, #local-settings-title)
+    {
+        position: absolute;
+        inset: 50% 40px auto 9px;
+        transform: translateY(-50%);
+        margin: 0;
+        padding: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: left;
+        text-transform: capitalize;
+    }
+
+    & #menu-bar-container > .close-button
+    {
+        position: absolute;
+        top: 50%;
+        right: 4px;
+        transform: translateY(-50%);
+        margin: 0;
+    }
+
+    & :is(#menu-bar-container, #client-log-titlebar, .groups-titlebar, #server-info-header, #chat-color-header, #video-stream-popup-header)
+    {
+        background: #102b1d;
+        color: #b4f2c8;
+        border-radius: 0;
+        border-bottom: 1px solid #356e47;
+        box-shadow: inset 0 1px #224d32;
+
+        & > :is(.dialog-title, strong, #local-settings-title)
+        {
+            color: #b4f2c8;
+            font: bold 14px/18px var(--reaction-font);
+            letter-spacing: normal;
+            text-shadow: none;
+        }
+
+        & > :is(.close-button, #client-log-close-button)
+        {
+            display: grid;
+            place-items: center;
+            padding: 0;
+            box-sizing: border-box;
+            background: #0a1c12;
+            color: #a4efbc;
+            border: 1px solid #407453;
+            border-radius: 0;
+            box-shadow: none;
+            cursor: default;
+        }
+
+        & > :is(.close-button, #client-log-close-button)::before
+        {
+            content: "\00d7";
+            position: static;
+            color: inherit;
+            font: 18px/1 var(--reaction-font);
+        }
+
+        & > :is(.close-button, #client-log-close-button):hover
+        {
+            background: #351b1b;
+            border-color: #ac635d;
+            color: #ffb6af;
+        }
+    }
 }

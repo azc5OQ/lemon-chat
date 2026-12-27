@@ -1382,7 +1382,9 @@ function connection__reset_chat_app_keep_identity(preserve_loopback = false)
         chat_scroll_pending = null;
         chat_drafts = new WeakMap();
         chat_positions = new WeakMap();
-        document.getElementById("chat-input-container-text-input").value = "";
+        const input = document.getElementById("chat-input-container-text-input");
+        input.value = "";
+        input.classList.remove(g_selected_font);
     }
     chat_files__clear_pending_chat_file();
     chat_files__clear_pending_chat_picture();
@@ -1494,10 +1496,10 @@ function connection__reset_chat_app_keep_identity(preserve_loopback = false)
 
     g_is_chat_hidden = false;
     voice_channel_paused = false;
-    if (typeof member_conversations !== "undefined" && member_conversations.inbox)
+    if (typeof member_conversations !== "undefined" && member_conversations.active)
     {
-        member_conversations.show_home = true;
-        document.getElementById("conversation-voice-sheet").close();
+        member_conversations.show_home = member_conversations.inbox;
+        member_conversations__refresh_voice(null);
     }
     const resume_voice = document.getElementById("conversation-resume-voice");
     if (resume_voice)
@@ -1507,7 +1509,15 @@ function connection__reset_chat_app_keep_identity(preserve_loopback = false)
     layout__layout_apply(); // refresh panel visibility
     g_local_message_id = 0;
     g_selected_font = "custom-font-usage-default";
-    g_selected_font_color = "#ffffff";
+    if (G_HAS_DOM)
+    {
+        document.getElementById("chat-color-menu").hidePopover?.();
+        chat_color__apply("");
+    }
+    else
+    {
+        g_selected_font_color = "#ffffff";
+    }
     g_selected_font_size = 12;
     g_is_microphone_enabled_on_touch_device = false; // reset touch microphone state
 
@@ -1554,9 +1564,9 @@ function connection__reset_chat_app_keep_identity(preserve_loopback = false)
 }
 
 /**
- * @brief shows or hides the connection loading overlay
+ * @brief shows or hides the connection spinner
  *
- * @param boolean is_visible -> true to show the overlay
+ * @param boolean is_visible -> true to show the spinner
  *
  * @return void
  */
@@ -1566,37 +1576,18 @@ function connection__set_connect_holdback_loader_visible(is_visible)
 
     if (loader != null)
     {
-        // use a dark fallback when the theme background is transparent
-
-        if (is_visible == true && typeof getComputedStyle === "function")
-        {
-            let page_background = getComputedStyle(document.body).backgroundColor;
-
-            if (page_background === "rgba(0, 0, 0, 0)" || page_background === "transparent")
-            {
-                page_background = getComputedStyle(document.documentElement).backgroundColor;
-            }
-
-            if (page_background === "rgba(0, 0, 0, 0)" || page_background === "transparent")
-            {
-                page_background = "#12151c";
-            }
-
-            loader.style.backgroundColor = page_background;
-        }
-
-        loader.style.display = (is_visible == true) ? "flex" : "none";
+        loader.hidden = !is_visible;
     }
 }
 
 /**
- * @brief hides the connect page while Node connects, subject to a deadline
+ * @brief shows the spinner while waiting for the first connection
  *
  * @return void
  */
 function connection__hold_back_connect_page()
 {
-    if (g_loopback_port <= 0 || g_is_authenticated == true)
+    if (g_is_authenticated == true)
     {
         return;
     }
@@ -1611,7 +1602,7 @@ function connection__hold_back_connect_page()
         setTimeout(connection__connect_holdback_check, 250);
     }
 
-    // reveal the page if Node does not respond
+    // show the form if the connection takes too long
     g_connect_holdback_deadline = new Date().valueOf() + 2500;
 }
 

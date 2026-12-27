@@ -1,7 +1,7 @@
 #!/bin/sh
-# Formats the C, C++ and Java sources of server-source-code, client-source-code or both with clang-format and
-# the own rules in .clang-format of this folder. It asks which part to format and offers to download
-# clang-format when it is missing. Options of format_codebase.py can be added, for example --check.
+# Server, client and all format C and C++ with tools/.clang-format.
+# Choose Java separately to format it or undo Java formatting.
+# Use --check to preview changes.
 # Before every commit, run format-before-commit, which restores the project rules.
 if command -v python3 >/dev/null 2>&1
 then
