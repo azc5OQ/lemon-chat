@@ -688,7 +688,7 @@ a-toast:hover {
 }
 
 #communication-system-container {
-    height: 75%;
+    height: calc(100dvh / var(--ui-display-scale, 1) - 36px);
     display: none;
     white-space: nowrap;
 }
@@ -2194,21 +2194,27 @@ div#local-settings-container .local-settings-segment.segment-selected {
     background-color: #36393f;
 }
 
-/* keep the microphone above the draft */
+/* Keep the microphone beside the color control. */
 :root
 {
-    --mobile-draft-height: 56px;
-    --mobile-tools-height: 46px;
+    --mobile-draft-height: 52px;
+    --mobile-tools-height: 44px;
+    --mobile-mic-space: 0px;
 }
 
-:root:has(#chat-reply-preview:not([hidden]))
+body:not(.server-voice-disabled):not(.hide-mobile-microphone-button):has(#microphone-push-to-talk-button-touch-device[style*="display: block"])
 {
-    --mobile-reply-height: calc(var(--reply-preview-height) + 4px);
+    --mobile-mic-space: 40px;
 }
 
 :root:not(:has(#hide-chat-button.chat-hidden)) #microphone-push-to-talk-button-touch-device
 {
-    bottom: calc(var(--mobile-draft-height) + var(--mobile-tools-height) + var(--mobile-reply-height, 0px) + 22px);
+    position: fixed;
+    left: 16px;
+    bottom: 15px;
+    width: 36px;
+    height: 36px;
+    z-index: 3;
 }
 
 /* keep the message and controls in one field */
@@ -2273,8 +2279,8 @@ div#local-settings-container .local-settings-segment.segment-selected {
 {
     position: absolute;
     z-index: 1;
-    left: 14px;
-    bottom: -33px;
+    left: calc(13px + var(--mobile-mic-space));
+    bottom: -32px;
     width: 20px;
     height: 20px;
     border: 2px solid #1b2028;
@@ -2288,7 +2294,7 @@ div#local-settings-container .local-settings-segment.segment-selected {
 {
     content: "";
     position: absolute;
-    inset: -14px;
+    inset: -9px;
     border-radius: 50%;
 }
 
@@ -2300,7 +2306,7 @@ div#local-settings-container .local-settings-segment.segment-selected {
     box-sizing: border-box;
     min-height: var(--mobile-tools-height);
     gap: 2px;
-    padding: 3px 6px 3px 44px;
+    padding: 3px 6px 3px calc(44px + var(--mobile-mic-space));
     background: linear-gradient(90deg, transparent, #ffffff21 12%, #ffffff21 88%, transparent) top center / 100% 1px no-repeat;
 }
 
@@ -2318,6 +2324,14 @@ div#local-settings-container .local-settings-segment.segment-selected {
     background-clip: padding-box;
     box-shadow: none;
     transition: background-color 0.12s ease;
+}
+
+@media (max-width: 359px)
+{
+    #space-devider4 :is(.custom-file-upload-button, #stop-song)
+    {
+        width: 34px;
+    }
 }
 
 #space-devider4 :is(.custom-file-upload-button, #stop-song):active
@@ -2352,7 +2366,7 @@ div#local-settings-container .local-settings-segment.segment-selected {
         display: flex;
         align-items: center;
         min-height: var(--mobile-draft-height);
-        margin-left: 44px;
+        margin-left: calc(44px + var(--mobile-mic-space));
     }
 
     #space-devider4 #color-picker-selector-div
@@ -2375,13 +2389,11 @@ div#local-settings-container .local-settings-segment.segment-selected {
         padding: 6px 10px;
         background: linear-gradient(transparent, #ffffff21 24%, #ffffff21 76%, transparent) left center / 1px 100% no-repeat;
     }
-}
 
-/* Keep the microphone centered while pressed. */
-#microphone-push-to-talk-button-touch-device {
-    left: 50%;
-    --mic-center-shift: -50%;
-    transform: translateX(var(--mic-center-shift));
+    :root:not(:has(#hide-chat-button.chat-hidden)) #microphone-push-to-talk-button-touch-device
+    {
+        bottom: 21px;
+    }
 }
 
 /* the top bar icons render whole, because a 32px png in a 25px button was cropped into
@@ -2864,177 +2876,6 @@ div#local-settings-container div#menu-bar-container
     order: 2;
 }
 
-/* Use a grid while chat is visible on touch screens so the chat fits the space beside the channel list. */
-:root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #communication-system-container[style*="display: block"]
-{
-    display: grid !important;
-    grid-template-columns: var(--mobile-tree-width, 30%) minmax(0, 1fr);
-    height: calc(100dvh / var(--ui-display-scale, 1) - 36px);
-    grid-template-rows: minmax(0, 1fr) auto;
-}
-
-/* an empty part of the page between the panels; in a grid it would take a place of its own */
-:root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #communication-system-container > div:not([id])
-{
-    display: none;
-}
-
-:root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #space-devider1
-{
-    grid-area: 1 / 1;
-    width: auto !important;
-}
-
-:root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #space-devider2
-{
-    grid-area: 1 / 2;
-    width: auto !important;
-    min-width: 0;
-}
-
-:root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #space-devider4
-{
-    grid-area: 2 / 1 / 3 / 3;
-}
-
-/* On narrow screens, show only current channel members beside the chat. */
-@media (max-width: 767px)
-{
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden))
-    {
-        --mobile-tree-width: clamp(104px, calc(33vw / var(--ui-display-scale, 1)), 172px);
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #space-devider1
-    {
-        overflow: hidden;
-    }
-
-    /* the list is as high as its rows; the place under it is kept for the hold-to-talk button */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container
-    {
-        display: block;
-        box-sizing: border-box;
-        width: 100%;
-        height: auto !important;
-        max-height: calc(100% - 54px);
-        margin: 0;
-        padding-top: 6px;
-        /* the rows start at the left edge of the column */
-        padding-left: 0;
-        overflow-x: hidden;
-        overflow-y: auto;
-        /* the list is moved with a finger; a scroll bar would take 6px of the names */
-        scrollbar-width: none;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #idle-clients-container
-    {
-        display: none !important;
-    }
-
-    /* a person's row is shown also while the channel is collapsed in the tree */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client
-    {
-        display: flex !important;
-        align-items: center;
-        gap: 6px;
-        box-sizing: border-box;
-        min-width: 0;
-        padding: 4px 10px 4px 15px;
-    }
-
-    /* The channel tree is flat. Hide channel rows and users separated from the local user by a channel row. */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .single-channel,
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client:has(~ .single-channel ~ .connected-local-client),
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-local-client ~ .single-channel ~ .connected-client
-    {
-        display: none !important;
-    }
-
-    /* the empty part that moves a row to the right by the depth of its channel, the flag and the group pictures */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > :is(div:first-child, .connected-client-country-flag, .client-groups)
-    {
-        display: none !important;
-    }
-
-    /* Align the song title with the name below the audio icon. */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client:has(> .marquee-music-playing-container[style*="inline-block"])
-    {
-        flex-wrap: wrap;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > .marquee-music-playing-container[style*="inline-block"]
-    {
-        flex: 0 0 calc(100% - 26px);
-        max-width: calc(100% - 26px);
-        margin-left: 26px;
-        font-size: 11px;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > .client-audio-state
-    {
-        /* the badge is a circle, so it has the same width and height */
-        flex: 0 0 20px;
-        width: 20px;
-        height: 20px;
-        margin-right: 0;
-        background-position: center;
-        background-size: 16px 16px;
-    }
-
-    /* A name takes up to two lines; a longer name ends with three dots. The user's own name is a text
-       field, which has one line. */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > :is(.connected-client-p, #connected-local-client-input)
-    {
-        flex: 1 1 0;
-        width: 0;
-        min-width: 0;
-        margin: 0;
-        top: 0;
-        overflow: hidden;
-        line-height: 19px;
-        text-overflow: ellipsis;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > .connected-client-p
-    {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
-        overflow-wrap: anywhere;
-        white-space: normal;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > #connected-local-client-input
-    {
-        display: block;
-        height: 20px;
-        padding: 0;
-        white-space: nowrap;
-    }
-
-    /* Leave the full name width in the narrow people list. */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client:has(> .connected-client-p-received-messages-number:not([hidden]))
-    {
-        padding-bottom: 22px;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #channel-list-container > .connected-client > .connected-client-p-received-messages-number
-    {
-        position: absolute;
-        inset: auto auto 3px 11px;
-        margin: 0;
-    }
-
-    /* the hold-to-talk button stands under the list, in the middle of the column, and no longer on the chat */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #microphone-push-to-talk-button-touch-device
-    {
-        left: calc(var(--mobile-tree-width) / 2);
-    }
-}
-
 /* Hide the admin password button in this phone theme and close the toolbar gap. */
 #show-admin-password-entry
 {
@@ -3050,15 +2891,16 @@ div#local-settings-container div#menu-bar-container
 #chat-window-container > #chat-context-select-container
 {
     display: flex;
-    height: 24px;
-    padding: 0 5px;
+    height: 34px;
+    padding: 0 6px;
+    align-items: center;
     background: #000000;
 }
 
 /* the list: the grey field of a tab with a thin blue edge, a light upper edge and an arrow of its own in the theme's blue */
 #chat-context-select-container > #chat-context-select
 {
-    height: 22px;
+    height: 26px;
     padding: 0 26px 0 8px;
     border: 1px solid #05a3ff80;
     border-radius: 6px;

@@ -1,4 +1,4 @@
-/* Phones open in chat. Tablets also show the channel tree. */
+/* Use Termix with a single channel tree beside chat. */
 :root
 {
     --chat-shown-after-login: 1;
@@ -73,96 +73,28 @@
     overflow: hidden;
 }
 
-:root:has(#layout-edit-button[style*="display: none"]) #channel-list-container
-{
-    height: auto !important;
-    overflow: visible;
-}
-
 :root #member-list-container,
 :root #space-devider-42
 {
     display: none !important;
 }
 
-/* A wide touch screen: two columns. With the chat switched off the tree takes the whole width. */
-@media (min-width: 768px) and (min-height: 501px), (min-width: 933px)
+/* The channel tree fills the screen when chat is hidden. */
+:root:has(#layout-edit-button[style*="display: none"]) #space-devider1
 {
-    :root:has(#layout-edit-button[style*="display: none"]) #communication-system-container[style*="display: block"]
-    {
-        display: grid !important;
-        grid-template-columns: minmax(220px, 26%) minmax(0, 1fr);
-        grid-template-rows: minmax(0, 1fr) auto;
-        grid-template-areas: "tree chat" "box box";
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]):has(#hide-chat-button.chat-hidden) #communication-system-container[style*="display: block"]
-    {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "tree" "tree";
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]) #space-devider1
-    {
-        grid-area: tree;
-        width: auto !important;
-        height: auto !important;
-        min-height: 0;
-        overflow-x: hidden;
-        overflow-y: auto;
-        border-right: 1px solid var(--tmx-line);
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]) #space-devider2
-    {
-        grid-area: chat;
-        width: auto !important;
-        min-height: 0;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]) #space-devider4
-    {
-        grid-area: box;
-    }
+    width: 100% !important;
+    height: 100%;
+    box-sizing: border-box;
+    border-right: 1px solid var(--tmx-line);
 }
 
-/* Share the bottom row between the microphone and the attachment controls. */
+#channel-list-container
+{
+    padding-inline: 0;
+}
+
 @media (max-width: 767px), (max-width: 932px) and (max-height: 500px)
 {
-    :root:has(#layout-edit-button[style*="display: none"]) #communication-system-container[style*="display: block"]
-    {
-        display: flex !important;
-        flex-direction: column;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]) #space-devider1
-    {
-        flex: 1 1 0;
-        width: 100% !important;
-        height: auto !important;
-        min-height: 0;
-        overflow-x: hidden;
-        overflow-y: auto;
-    }
-
-    /* Switch between chat and channels. */
-    :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #space-devider1
-    {
-        display: none !important;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]) #space-devider2
-    {
-        flex: 1 1 0;
-        width: 100% !important;
-        min-height: 0;
-    }
-
-    :root:has(#layout-edit-button[style*="display: none"]) #space-devider4
-    {
-        flex: 0 0 auto;
-    }
-
     :root:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden)) #show-hide-log-button
     {
         display: none;
@@ -228,25 +160,28 @@
 
 #space-devider4 #chat-input-font-size-range
 {
-    left: calc(44px + var(--mic-space));
+    left: calc(40px + var(--mic-space));
     bottom: 12px;
-    width: clamp(60px, 100% - 308px - var(--mic-space), 104px);
+    width: clamp(54px, 100% - 274px - var(--mic-space), 104px);
 }
 
-/* Move the size slider above the buttons while the toolbar is crowded. */
-@container (max-width: 414px)
+/* Keep the slider separate from the music and video controls. */
+@container (max-width: 379px)
 {
-    #space-devider4 #chat-input-font-size-range
+    #space-devider4:has(#play-pause-song-container[style*="visibility: visible"], #upload-video-stream-container:not([style*="display: none"]))
     {
-        left: auto;
-        right: 10px;
-        top: 8px;
-        width: 68px;
-    }
+        & #chat-input-font-size-range
+        {
+            left: auto;
+            right: 12px;
+            top: 8px;
+            width: 68px;
+        }
 
-    #space-devider4 #chat-input-container-text-input
-    {
-        padding-right: 78px;
+        & #chat-input-container-text-input
+        {
+            padding-right: 82px;
+        }
     }
 }
 
@@ -285,8 +220,7 @@
     }
 }
 
-/* Rows of the tree and of the list of people: high enough for a finger, with larger text. A channel row is
-   38px high in all: 32px line, 2px padding above and below, 1px margin. */
+/* Align the channel name with the expand button. */
 .single-channel
 {
     min-height: 32px;
@@ -399,8 +333,7 @@
     font-size: 16px;
 }
 
-/* The hold-to-talk button of a touch screen: a round button in Termix's colours at the lower right
-   edge; violet while the microphone sends. Termix itself has no rule for it. */
+/* Use the channel colors while sending audio. */
 #microphone-push-to-talk-button-touch-device
 {
     position: fixed;
@@ -431,12 +364,8 @@
     opacity: 0.45;
 }
 
-/* While the chat is not shown, the hold-to-talk button stands in the middle of the lower edge.
-   layout.style sets "transform" for the pressed button and reads --mic-center-shift for it. */
-:root:has(#layout-edit-button[style*="display: none"]):has(#hide-chat-button.chat-hidden) #microphone-push-to-talk-button-touch-device
+:root:has(#hide-chat-button.chat-hidden) body:not(.server-voice-disabled):has(#toggle-microphone-label[style*="display: block"]) #space-devider1
 {
-    right: auto;
-    left: 50%;
-    --mic-center-shift: -50%;
-    transform: translateX(var(--mic-center-shift));
+    box-sizing: border-box;
+    border-bottom: 60px solid transparent;
 }
