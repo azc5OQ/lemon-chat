@@ -994,6 +994,41 @@
         --channel-panel-min-width: var(--mobile-tree-width);
     }
 
+    /* Chat shows only the joined channel, even under a folded parent. */
+    &:not(:has(#hide-chat-button.chat-hidden)) #channel-list-container
+    {
+        & > *,
+        & .single-channel > :is(.padding-div, .single-channel-collapse-button),
+        & .connected-client > div:first-child
+        {
+            display: none !important;
+        }
+
+        &:has(> .connected-local-client) > .in-current-channel,
+        & > #idle-clients-container:has(> .connected-local-client) > .connected-client
+        {
+            display: flex !important;
+        }
+
+        & > #idle-clients-container:has(> .connected-local-client)
+        {
+            display: contents !important;
+        }
+
+        /* Channel icons no longer share the indentation space. */
+        & .single-channel > .single-channel-is-audio-disabled,
+        & .single-channel:has(> .single-channel-is-using-password)::after
+        {
+            margin-left: 0;
+        }
+    }
+
+    /* Align the whole user tile under its channel. */
+    &:has(#hide-chat-button.chat-hidden) #channel-list-container:not(.channels-flattened) .connected-client
+    {
+        --user-row-offset: min(var(--client-indent, 20px), 45%);
+    }
+
     /* Mouse layouts use the saved panel order and widths. */
     &:has(#layout-edit-button[style*="display: none"]):not(:has(#hide-chat-button.chat-hidden))
     {
@@ -1032,22 +1067,25 @@
         }
     }
 
-    @container client-list (max-width: 184px)
+    & #channel-list-container .single-channel
     {
-        & :is(#channel-list-container, #idle-clients-container) > .single-channel
-        {
-            min-width: 0;
-            min-height: 28px;
-            padding-block: 2px;
-            margin-block: 0;
-            line-height: 24px;
-        }
+        min-width: 0;
+        min-height: 28px;
+        padding-block: 2px;
+        margin-block: 0;
+        line-height: 24px;
+    }
 
-        & .single-channel > .single-channel-name-p
-        {
-            font-size: 13px;
-            line-height: 20px;
-        }
+    & #channel-list-container .single-channel > .single-channel-name-p
+    {
+        font-size: 12px;
+        line-height: 20px;
+    }
+
+    & #chat-input-container-text-input:enabled::placeholder
+    {
+        font-size: 12px;
+        opacity: .9;
     }
 }
 
@@ -1076,6 +1114,7 @@
         position: absolute;
         z-index: -1;
         inset: var(--user-row-inset) var(--user-row-edge);
+        left: var(--user-row-offset, var(--user-row-edge));
         border-radius: 6px;
         pointer-events: none;
         background:
@@ -1091,10 +1130,10 @@
         box-shadow: inset 0 1px rgb(65 217 168 / 11%);
     }
 
-    /* Keep channel depth without reserving room for channel icons twice. */
+    /* Limit indentation in deeply nested channels. */
     & > div:first-child
     {
-        max-width: min(calc(var(--client-indent, 20px) * 0.55), 15%);
+        max-width: 45%;
     }
 
     & > .client-audio-state
@@ -1286,14 +1325,14 @@
     }
 }
 
-/* Let idle users follow the channel list. */
+/* Scroll the whole channel tree together. */
 :root:has(:is(#style-theme-default-mobile, #style-theme-mobile-2):not([media])) #space-devider1
 {
     padding-top: 0;
     overflow-x: hidden;
     overflow-y: auto;
 
-    & > :is(#channel-list-container, #idle-clients-container)
+    & > #channel-list-container
     {
         height: auto !important;
         padding-top: 0;

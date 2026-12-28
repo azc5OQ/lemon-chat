@@ -288,7 +288,8 @@
 {
     height: 28px;
     padding: 0 28px 0 9px;
-    font-size: 14px;
+    min-width: min(89px, 100% - 40px);
+    font-size: 12px;
     border: 1px solid #8475ff66;
     border-radius: 10px;
     background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2014%2014%27%3E%3Cpath%20d%3D%27M3%205.2l4%204%204-4%27%20fill%3D%27none%27%20stroke%3D%27%23c3bcff%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E") right 11px center / 13px 13px no-repeat, linear-gradient(180deg, #3d4c80, #2b3862);

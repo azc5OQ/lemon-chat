@@ -855,7 +855,7 @@ function moderation__setup_drag()
     tree.addEventListener("dragover", function(event)
     {
         clear();
-        let row = event.target.closest(".single-channel");
+        let row = event.target.closest(".single-channel:not(.idle-channel)");
         let target = dragging && moderation__target(dragging.client_id, dragging.identity, dragging.channel_id);
         if (row && target && moderation__can_act(target, "move") && Number(row.dataset.channelId) !== Number(target.channel_id))
         {
@@ -866,7 +866,7 @@ function moderation__setup_drag()
     });
     tree.addEventListener("drop", function(event)
     {
-        let row = event.target.closest(".single-channel");
+        let row = event.target.closest(".single-channel:not(.idle-channel)");
         let target = dragging && moderation__target(dragging.client_id, dragging.identity, dragging.channel_id);
         if (dragging)
         {

@@ -4597,6 +4597,19 @@ body.server-audio-disabled .client-audio-state[data-has-avatar="1"]
     border-radius: 50%;
 }
 
+/* Idle shares the tree scroller and follows the last channel. */
+#channel-list-container > #idle-clients-container
+{
+    display: contents;
+}
+
+#idle-clients-container:not(:has(> .connected-client)),
+#channel-list-container > .single-channel:first-child:has(> .single-channel-expand-button) ~ #idle-clients-container,
+#idle-clients-container:has(> .idle-channel > .single-channel-expand-button) > .connected-client
+{
+    display: none !important;
+}
+
 /* A long channel name gives up space before its icons do. */
 #channel-list-container .single-channel
 {

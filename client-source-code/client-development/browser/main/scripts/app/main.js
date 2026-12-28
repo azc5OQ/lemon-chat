@@ -357,7 +357,7 @@ function main__is_mouse_event_of_a_touch()
 /**
  * @brief routes mouse actions to channel tree handlers on touch capable devices
  *
- * @param object event -> the mousedown, click or dblclick event of #channel-list-container or #idle-clients-container
+ * @param object event -> the mouse event from the channel tree
  *
  * @return void
  */
@@ -393,7 +393,7 @@ function main__tree_mouse_on_touch_device(event)
     }
 
     // not a channel row
-    if (channel == null || event.target.closest(".single-channel-collapse-button") != null)
+    if (channel == null || channel.classList.contains("idle-channel") || event.target.closest(".single-channel-collapse-button") != null)
     {
         return;
     }
@@ -1400,12 +1400,10 @@ async function main__window_onload()
     main__refresh_chat_context_select();
     document.addEventListener("touchstart", main__note_touch, { capture: true, passive: true });
     document.addEventListener("touchend", main__note_touch, { capture: true, passive: true });
-    for (let tree_id of ["channel-list-container", "idle-clients-container"])
+    document.getElementById("idle-channel-collapse-button").addEventListener("mousedown", UI.collapse_expand_channel);
+    for (let event_name of ["mousedown", "click", "dblclick"])
     {
-        for (let event_name of ["mousedown", "click", "dblclick"])
-        {
-            document.getElementById(tree_id).addEventListener(event_name, main__tree_mouse_on_touch_device);
-        }
+        document.getElementById("channel-list-container").addEventListener(event_name, main__tree_mouse_on_touch_device);
     }
     document.getElementById("show-admin-password-entry").onclick = UI.enter_admin_password_button_onclick;
     document.getElementById("choose-song-file-input").onchange = UI.choose_song_file_input_onchange;

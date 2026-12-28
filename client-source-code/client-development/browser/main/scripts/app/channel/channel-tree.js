@@ -624,17 +624,17 @@ function channel_tree__generate_html_for_single_client(client, is_local_client)
         additional_client_type_html_class = "connected-client-p-music-bot";
     }
 
-    let indentation_level = 1;
-
-    if (channel_id_of_client != -2) // the idle channel is outside the ordinary channel tree
+    // idle is one level below root
+    let indentation_level = 2;
+    if (channel_id_of_client != -2)
     {
         indentation_level = channel_tree__get_indentation_level(channel_id_of_client, g_channel_list) + 1;
     }
 
-    let is_channel_collapsed = "";
-    if (channel_tree__is_channel_or_his_parent_collapsed(channel_id_of_client) == true)
+    let row_classes = channel_id_of_client === g_current_channel_id ? "in-current-channel" : "";
+    if (channel_tree__is_channel_or_his_parent_collapsed(channel_id_of_client))
     {
-        is_channel_collapsed = "collapsed";
+        row_classes += " collapsed";
     }
 
     // expose the avatar through --client-avatar. themes choose whether to paint it
@@ -646,7 +646,7 @@ function channel_tree__generate_html_for_single_client(client, is_local_client)
 
     if (is_local_client)
     {
-        result = "<div class=\"connected-local-client connected-client " + is_channel_collapsed + "\" data-connected-client-id=\"" + client_id + "\">\n\
+        result = "<div class=\"connected-local-client connected-client " + row_classes + "\" data-connected-client-id=\"" + client_id + "\" style=\"--client-indent: " + indentation_level * 20 + "px;\">\n\
                     <div style=\"width: " + indentation_level * 20 + "px; height: 1px; vertical-align:top; display: inline-block;\">\n\
                     </div>\n\
                     <div class='client-audio-state " + client_audio_state_html_class + "' id=\"client-audio-state-" + client_id + "\"" + avatar_inline_style + "><div class=\"client-audio-availability\"></div>\n\
@@ -673,7 +673,7 @@ function channel_tree__generate_html_for_single_client(client, is_local_client)
         let is_idle_client_html = client.is_idle == true ? " idle-client" : "";
         let music_bot_client_html = client.is_music_bot == true ? " music-bot-client" : "";
 
-        result = "<div class=\"connected-client " + is_channel_collapsed + " " + music_bot_client_html + " " + is_idle_client_html + "\" data-connected-client-id=\"" + client_id + "\" draggable=\"true\" style=\"--client-indent: " + indentation_level * 20 + "px;\">\n\
+        result = "<div class=\"connected-client " + row_classes + " " + music_bot_client_html + " " + is_idle_client_html + "\" data-connected-client-id=\"" + client_id + "\" draggable=\"true\" style=\"--client-indent: " + indentation_level * 20 + "px;\">\n\
                     <div style=\"width: " + indentation_level * 20 + "px; height: 1px; vertical-align:top; display: inline-block;\">\n\
                     </div>\n\
                     " + chat__generate_unread_badge_html(unread_count) + "\n\
@@ -696,6 +696,29 @@ function channel_tree__generate_html_for_single_client(client, is_local_client)
     }
 
     return result;
+}
+
+/**
+ * @brief marks the joined channel and its users after login or a local move
+ */
+function channel_tree__mark_current_channel()
+{
+    const tree = document.getElementById("channel-list-container");
+    let current = false;
+
+    // each channel is followed by its own users
+    for (const row of tree.children)
+    {
+        if (row.id === "idle-clients-container")
+        {
+            break;
+        }
+        if (row.classList.contains("single-channel"))
+        {
+            current = Number(row.dataset.channelId) === g_current_channel_id;
+        }
+        row.classList.toggle("in-current-channel", current);
+    }
 }
 
 /**
@@ -1334,7 +1357,7 @@ function channel_tree__mark_empty_channels()
             channel = g_channel_list.find(item => Number(item.channel_id) === Number(channel.parent_channel_id));
         }
     }
-    for (const row of document.querySelectorAll("#channel-list-container .single-channel"))
+    for (const row of document.querySelectorAll("#channel-list-container > .single-channel"))
     {
         const id = Number(row.dataset.channelId);
         row.classList.toggle("channel-tree-empty", !occupied.has(id));

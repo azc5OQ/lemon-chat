@@ -3254,6 +3254,18 @@ div#local-settings-container .local-settings-row-flat-channel-list
 :root:has(#style-theme-termix:not([media]))
 {
     --tmx-members-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23dce8f7%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%20%3Ccircle%20cx%3D%279%27%20cy%3D%278%27%20r%3D%273.2%27%2F%3E%3Cpath%20d%3D%27M3%2019c0-3.3%202.7-5.6%206-5.6s6%202.3%206%205.6%27%2F%3E%3Ccircle%20cx%3D%2717.2%27%20cy%3D%279%27%20r%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M17%2013.6c2.4.3%204%202.1%204%204.9%27%2F%3E%20%3C%2Fsvg%3E");
+
+    /* Keep the last user reachable above the microphone. */
+    & #channel-list-container
+    {
+        box-sizing: border-box;
+        max-height: 100%;
+    }
+
+    & body:not(.server-voice-disabled):not(.hide-mobile-microphone-button):has(#toggle-microphone-label[style*="display: block"]) #channel-list-container
+    {
+        padding-bottom: 60px;
+    }
 }
 
 /* Open the right member list with this layout. */

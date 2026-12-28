@@ -232,8 +232,16 @@ var server_msg = {
         }
 
         g_is_channel_list_retrieved = true;
-        document.getElementById("channel-list-container").innerHTML = "";
-        var root_channels = channel_tree__get_channels_by_channel_parent_id(msg.message.channels, g_ROOT_LEVEL_PARENT_MARKER);
+        // keep idle after the last regular channel
+        const tree = document.getElementById("channel-list-container");
+        const idle = document.getElementById("idle-clients-container");
+        tree.replaceChildren(idle);
+        const root_channels = channel_tree__get_channels_by_channel_parent_id(msg.message.channels, g_ROOT_LEVEL_PARENT_MARKER);
+        if (G_HAS_DOM && root_channels.length)
+        {
+            idle.firstElementChild.dataset.channelParentId = root_channels[0].channel_id;
+            document.getElementById("idle-channel-collapse-button").classList.remove("single-channel-expand-button");
+        }
 
         let processed_channels = [];
         let current_parent_channel_id_to_find = g_ROOT_LEVEL_PARENT_MARKER;
@@ -299,7 +307,7 @@ var server_msg = {
                                             </div>";
                     }
 
-                    document.getElementById("channel-list-container").insertAdjacentHTML("beforeend", html_to_append);
+                    idle.insertAdjacentHTML("beforebegin", html_to_append);
                 }
 
                 // complete the parent after its last child has been processed
@@ -812,6 +820,11 @@ var server_msg = {
         let element = document.querySelector('.connected-client[data-connected-client-id="' + msg.message.client_id + '"]');
 
         UI.setup_client_row_events(element);
+        if (g_local_client_id === single_client.client_id)
+        {
+            channel_tree__mark_current_channel();
+        }
+        UI.refresh_all_channel_fullness();
 
         // play sound in case the client that came back from idle mode joined channel of local client
         let local_client_channel_id = channel_tree__get_client_by_client_id(g_local_client_id).channel_id;
@@ -2190,6 +2203,7 @@ var server_msg = {
         let element = document.querySelector('.connected-client[data-connected-client-id="' + msg.message.client_id + '"]');
 
         UI.setup_client_row_events(element);
+        UI.refresh_all_channel_fullness();
 
         if (g_local_client_id != msg.message.client_id && local_client_channel_id == client_old_channel_id)
         {
@@ -2395,6 +2409,7 @@ var server_msg = {
             }
         }
 
+        channel_tree__mark_current_channel();
         chat__restore_peer_state();
         chat__reconcile_private_contexts();
 
@@ -2672,6 +2687,7 @@ var server_msg = {
 
                 keys__cancel_channel_key_creation();
                 g_current_channel_id = msg.message.channel_id;
+                channel_tree__mark_current_channel();
                 groups__refresh_channel_controls();
                 video__on_local_channel_changed();
                 keys__set_current_channel_keys(null);

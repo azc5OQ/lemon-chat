@@ -616,14 +616,6 @@ function dispatch__mainthread_onmessage_impl(e)
             groups_window.stored_users_allowed = null;
             groups_window.access = null;
 
-            // bind the idle handler once, including across resumed logins
-            if (e.data.is_idle_mode_allowed && g_fast_reconnect.resumed == false)
-            {
-                document.getElementById('channel-list-container').style.height = "calc(70% - 30px)";
-                document.getElementById("idle-channel-collapse-button").addEventListener("mousedown", UI.collapse_expand_channel);
-                document.getElementById('idle-clients-container').style.display = "block";
-            }
-
             g_is_authenticated = true;
             // presence changes require the newly accepted login to be active first
             if (typeof android_host__node_apply_idle_for_ui_state === "function")

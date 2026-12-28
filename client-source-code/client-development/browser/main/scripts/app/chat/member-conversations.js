@@ -856,7 +856,7 @@ function member_conversations__tab_onclick(event)
  */
 function member_conversations__tree_onclick(event)
 {
-    let channel = event.target.closest(".single-channel");
+    let channel = event.target.closest(".single-channel:not(.idle-channel)");
     let client = event.target.closest(".connected-client");
     let join_button = event.target.closest(".single-channel-join");
 

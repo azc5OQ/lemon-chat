@@ -423,18 +423,23 @@ var UI = {
      */
     collapse_expand_channel: function(e)
     {
-        event.stopPropagation();
+        e.stopPropagation();
 
         UI.delete_contextmenus(true);
 
-        if (event.which != 1)
+        if (e.which != 1)
         {
             return;
         }
 
-        let element = e.target.parentNode;
+        const element = e.currentTarget.parentNode;
+        if (element.classList.contains("idle-channel"))
+        {
+            e.currentTarget.classList.toggle("single-channel-expand-button");
+            return;
+        }
 
-        let channel_id = parseInt(element.getAttribute("data-channel-id"));
+        const channel_id = Number(element.dataset.channelId);
 
         if (e.target.classList.contains("single-channel-expand-button"))
         {
@@ -448,8 +453,6 @@ var UI = {
 
             channel_ids = channel_tree__find_subchannels_of_channel_to_expand(channel_id);
 
-            console.log(channel_ids);
-
             for (let i = 0; i < channel_ids.length; i++)
             {
                 document.querySelector('[data-channel-id="' + channel_ids[i] + '"]').classList.remove("collapsed");
@@ -457,7 +460,11 @@ var UI = {
 
             channel_ids.push(channel_id);
 
-            client_ids = channel_tree__find_clients_in_channel(channel_ids);
+            // keep users of folded subchannels hidden
+            client_ids = channel_tree__find_clients_in_channel(channel_ids.filter(id =>
+            {
+                return !channel_tree__get_channel_by_id(g_channel_list, id).is_channel_directly_collapsed;
+            }));
 
             for (let i = 0; i < client_ids.length; i++)
             {
@@ -482,11 +489,6 @@ var UI = {
             }
 
             channel_ids.push(channel_id); // so clients in current channel are also hidden
-
-            for (let i = 0; i < channel_ids.length; i++)
-            {
-                let channel_index = channel_tree__get_channel_index_in_array_by_channel_id(g_channel_list, channel_ids[i]);
-            }
 
             client_ids = channel_tree__find_clients_in_channel(channel_ids);
 
@@ -2688,13 +2690,6 @@ var UI = {
                 member_list_observer.observe(tree, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "value"] });
             }
 
-            // watch idle rows too so departed clients disappear from the member list
-            let idle_container = document.getElementById("idle-clients-container");
-            if (idle_container != null)
-            {
-                member_list_observer.observe(idle_container, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "value"] });
-            }
-
             UI.sync_member_list();
 
             // switching into a member list theme after connect: pull every avatar for the grid now
@@ -2776,8 +2771,7 @@ var UI = {
         }
 
         let tree = document.getElementById("channel-list-container");
-        // include idle clients from their separate container
-        let rows = document.querySelectorAll("#channel-list-container .connected-client, #idle-clients-container .connected-client");
+        let rows = tree.querySelectorAll(".connected-client");
 
         let previous_scroll = body.scrollTop;
         let previous_scroll_left = body.scrollLeft;
@@ -3696,7 +3690,7 @@ var UI = {
             }
 
             // show a chevron only for channels with children or clients
-            let has_children = false;
+            let has_children = ch.is_root_channel === true && document.querySelector("#idle-clients-container > .connected-client") != null;
             for (let k = 0; k < g_channel_list.length; k++)
             {
                 if (g_channel_list[k].parent_channel_id == ch.channel_id)

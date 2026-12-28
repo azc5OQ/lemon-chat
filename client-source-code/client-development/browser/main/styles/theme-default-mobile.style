@@ -2901,6 +2901,8 @@ div#local-settings-container div#menu-bar-container
 #chat-context-select-container > #chat-context-select
 {
     height: 26px;
+    min-width: min(92px, 100% - 40px);
+    font-size: 12px;
     padding: 0 26px 0 8px;
     border: 1px solid #05a3ff80;
     border-radius: 6px;
